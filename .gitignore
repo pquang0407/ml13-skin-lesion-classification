@@ -1,0 +1,34 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+.env
+
+# Dataset & Large Media (KHONG push du lieu lon len Git)
+data/raw/
+data/processed/
+archive/
+*.zip
+*.tar.gz
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.tiff
+
+# Trained Model Weights
+models/*.pt
+models/*.pth
+models/*.ckpt
+models/*.h5
+models/*.onnx
+*.safetensors
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
