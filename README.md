@@ -1,52 +1,123 @@
-# ML13 — Phân loại tổn thương da từ ảnh soi da và chọn ngưỡng chuyển khám chuyên khoa
+# ML13 — Skin Lesion Classification with Clinical Referral Thresholds
 
-**Skin Lesion Classification from Dermoscopy Images with Referral Thresholds**
+**Phân loại tổn thương da từ ảnh soi da (Dermoscopy) và chọn ngưỡng chuyển khám chuyên khoa**
 
-## 1. Giới thiệu bài toán
-- **Lĩnh vực:** Y tế, Thị giác máy tính (Computer Vision).
-- **Bài toán chính:** Phân loại 8 loại tổn thương da từ ảnh soi da (`224x224`) kết hợp siêu dữ liệu lâm sàng (`age_approx`, `sex`, `anatom_site_general`), xử lý mất cân bằng lớp mạnh và chia dữ liệu **không rò rỉ theo tổn thương (`lesion_id`)**.
-- **Bài toán phụ (lâm sàng):** Gộp xác suất nhóm ác tính / tiền ung thư (`MEL + BCC + SCC + AK`) và chọn **ngưỡng chuyển khám chuyên khoa trên tập Validation** đạt độ nhạy (Sensitivity/Recall) `>= 0.90`, kèm báo cáo độ đặc hiệu và tỷ lệ ca cần chuyển khám trên tập Test.
-- **Mốc kỳ vọng:** `Balanced Accuracy >= 0.65` trên tập Test với mô hình tinh chỉnh; độ nhạy nhóm ác tính `>= 0.90`.
+![Python](https://img.shields.io/badge/Python-3.10%2B-1D3557?style=flat-square)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=flat-square)
+![Dataset](https://img.shields.io/badge/Dataset-ISIC%202019%20(25%2C331%20imgs)-0B7A75?style=flat-square)
+![Split](https://img.shields.io/badge/Split-Leakage--Free%20by%20lesion__id-2A9D8F?style=flat-square)
+![Milestone](https://img.shields.io/badge/Progress-Milestone%202%20Completed-1D3557?style=flat-square)
+![License](https://img.shields.io/badge/Data%20License-CC%20BY--NC%204.0-6C757D?style=flat-square)
 
-## 2. Dataset & Giấy phép
-- **Nguồn:** [ISIC 2019 Preprocessed, Leakage-Free Split (Kaggle)](https://www.kaggle.com/datasets/sudarsan007r/isic-2019-preprocessed-leakage-free-split) (`~0.35 GB`).
-- **Quy mô:** `25,331` ảnh RGB (`224x224`), `masks/` tự động và `labels.csv`, chia sẵn không rò rỉ: `Train: 20,308` | `Val: 2,448` | `Test: 2,575`.
-- **8 lớp tổn thương:** `NV` (51%), `MEL`, `BCC`, `BKL`, `AK`, `SCC`, `VASC`, `DF`.
-- **Giấy phép & Trích dẫn:** CC BY-NC 4.0 (phi thương mại). Dữ liệu gốc từ **ISIC 2019 Challenge** gồm **HAM10000** (ĐH Y Vienna), **BCN_20000** (BV Clínic Barcelona) và **MSK**.
+---
 
-## 3. Cấu trúc kho mã nguồn
+## 1. Tổng quan dự án
+
+Tại tuyến y tế cơ sở, việc phân biệt tổn thương da ác tính/tiền ung thư (**`MEL`, `BCC`, `SCC`, `AK`**) với tổn thương lành tính (**`NV`, `BKL`, `VASC`, `DF`**) bằng mắt thường có tỷ lệ nhầm lẫn cao. Dự án xây dựng một hệ thống phân loại ảnh soi da **đánh giá trung thực (không rò rỉ theo tổn thương)** và tích hợp **ngưỡng khuyến nghị chuyển khám chuyên khoa** dựa trên độ nhạy lâm sàng.
+
+### Luồng xử lý tổng thể
+
+```mermaid
+flowchart LR
+    A["Ảnh soi da 224x224<br/>+ Siêu dữ liệu (Tuổi, Giới, Vị trí)"] --> B["Chia không rò rỉ<br/>theo lesion_id"]
+    B --> C["Tiền xử lý & Augmentation<br/>(Giảm đường tắt góc đen/màu)"]
+    C --> D["Baseline & Fine-tune CNN<br/>(EfficientNet-B0, ResNet-50)"]
+    D --> E["Hiệu chỉnh xác suất<br/>(Temperature Scaling trên Val)"]
+    E --> F["Chọn ngưỡng chuyển khám<br/>(Sensitivity ác tính >= 0.90)"]
+    F --> G["Đánh giá Test + Bootstrap 95% CI<br/>+ Grad-CAM & Demo App"]
+```
+
+---
+
+## 2. Phát hiện cốt lõi từ EDA (Mốc 2 — `notebooks/01_eda_and_plan.ipynb`)
+
+Toàn bộ phân tích tương quan nhãn và đặc trưng được thực hiện **chỉ trên tập `train` (`20,308` ảnh)** để giữ kín tập `test`.
+
+| Hạng mục kiểm chứng | Số liệu thực tế | Hệ quả thiết kế mô hình & đánh giá |
+| :--- | :--- | :--- |
+| **Lệch lớp nghiêm trọng** | `NV` chiếm **`50.83%`** (`12,875` ảnh), gấp **`53.9` lần** `DF` (`239` ảnh, chỉ `22` ảnh `test`) và **`50.9` lần** `VASC` (`253` ảnh, `26` ảnh `test`). | Không dùng `Accuracy` làm chỉ số chính (đoán mù `NV` đã đạt `50.83%` nhưng `Balanced Acc = 12.50%`). Dùng **`Balanced Accuracy`**, **`Macro-F1`** và **Bootstrap 95% CI theo `lesion_id`**. |
+| **Ảnh lặp & Chống rò rỉ** | **`5,059 / 11,847`** tổn thương (`42.70%`) có `>= 2` ảnh (tối đa `31` ảnh), chiếm **`64.98%`** dữ liệu. Kiểm tra giao nhau `lesion_id`: **`0`** trùng giữa `train/val/test`, **`0`** mâu thuẫn nhãn nội bộ. | Giữ nguyên bộ chia sẵn theo `lesion_id`. Kiểm tra sâu `dHash 64-bit` trên `2,084` ảnh `No_ID` phát hiện `0` ảnh trùng tuyệt đối và `7` ảnh (`1.68%`) rất gần trùng (`Hamming <= 4`), được ghi nhận minh bạch vào giới hạn dữ liệu. |
+| **Missing theo nghiệp vụ (MNAR)** | `anatom_site_general` thiếu `10.39%` (nhóm thiếu có ác tính chỉ **`8.67%`** vs `40.41%`); `age_approx` (`skew = -0.19`, lưới `5` năm, chặn trần `85+`) thiếu `1.65%` (`72.3%` từ `No_ID`). | Không xóa dòng thiếu. Gán nhãn riêng **`"Unknown"`** cho `sex`/`anatom_site_general`; điền **`median = 55.0`** (chỉ fit trên `train`) kèm cờ nhị phân **`age_missing`** cho `age_approx`. |
+| **Đường tắt nguồn ảnh (Shortcut)** | `palms/soles` có `MEL = 49.24%` nhưng **`95.08%`** đến từ **`BCN`** (`55.50%` ác tính vs `19.54%` ở `HAM`). `MSK` và `No_ID` có `0%` ở 5 lớp `AK/BCC/DF/SCC/VASC`. | Đánh giá riêng hiệu năng theo từng nguồn ảnh (`BCN`, `HAM`, `MSK`) ở giai đoạn đánh giá mô hình. |
+| **Đường tắt thị giác (Dark Corners & t-SNE)** | **`41.0%`** ảnh `BCN` bị góc đen vignetting (`Do_sang_TB = 143.24`) so với **`0.0%`** ở `HAM` (`163.90`) và `MSK` (`156.89`). `5-NN` trên embedding `MobileNetV3-Small` đoán nguồn đạt **`83.71%`** vs **`39.16%`** (`Balanced Acc`) đoán 8 lớp. | Áp dụng **`RandomResizedCrop`, xoay, lật và `ColorJitter` nhẹ** trên `train` để làm mờ dấu vết thiết bị chụp; bắt buộc **fine-tune** CNN thay vì chỉ dùng embedding cố định. |
+
+---
+
+## 3. Dataset & Cơ cấu 8 lớp tổn thương da
+
+* **Nguồn dữ liệu:** [ISIC 2019 Preprocessed, Leakage-Free Split (Kaggle)](https://www.kaggle.com/datasets/sudarsan007r/isic-2019-preprocessed-leakage-free-split) (`~0.35 GB`).
+* **Quy mô:** `25,331` ảnh RGB `224×224`, `masks/` phân đoạn tự động (`mask_ratio` trung bình `27.41%`) và `labels.csv`.
+* **Phân chia cố định theo `lesion_id`:** `Train = 20,308` (`80.17%`) | `Val = 2,448` (`9.66%`) | `Test = 2,575` (`10.17%`).
+
+| Mã lớp | Tên bệnh học | Nhóm lâm sàng | Tổng ảnh | Tỷ lệ (%) | Train / Val / Test |
+| :---: | :--- | :--- | :---: | :---: | :---: |
+| **NV** | Melanocytic Nevus (Nốt ruồi sắc tố) | Lành tính (`0`) | 12,875 | 50.83% | 10,284 / 1,284 / 1,307 |
+| **MEL** | Melanoma (Ung thư hắc tố) | **Ác tính — Chuyển khám (`1`)** | 4,522 | 17.85% | 3,695 / 386 / 441 |
+| **BCC** | Basal Cell Carcinoma (Ung thư TB đáy) | **Ác tính — Chuyển khám (`1`)** | 3,323 | 13.12% | 2,591 / 339 / 393 |
+| **BKL** | Benign Keratosis (Dày sừng lành tính) | Lành tính (`0`) | 2,624 | 10.36% | 2,115 / 248 / 261 |
+| **AK** | Actinic Keratosis (Dày sừng quang hóa) | **Tiền ung thư — Chuyển khám (`1`)** | 867 | 3.42% | 725 / 57 / 85 |
+| **SCC** | Squamous Cell Carcinoma (Ung thư TB vảy) | **Ác tính — Chuyển khám (`1`)** | 628 | 2.48% | 526 / 62 / 40 |
+| **VASC** | Vascular Lesion (Tổn thương mạch máu) | Lành tính (`0`) | 253 | 1.00% | 186 / 41 / 26 |
+| **DF** | Dermatofibroma (U xơ da lành tính) | Lành tính (`0`) | 239 | 0.94% | 186 / 31 / 22 |
+
+---
+
+## 4. Cấu trúc kho mã nguồn
+
 ```text
 ml13-skin-lesion-classification/
-├── README.md                 # Hướng dẫn cài đặt, chạy và thông tin dự án
-├── requirements.txt          # Danh sách thư viện Python
-├── .gitignore                # Chặn ảnh, dữ liệu thô và file trọng số lớn
+├── README.md                                  # Tài liệu tổng quan, kết quả EDA & hướng dẫn chạy
+├── requirements.txt                           # Danh sách thư viện Python
+├── .gitignore                                 # Bỏ qua ảnh dữ liệu thô, trọng số lớn và cache
 ├── data/
-│   ├── download_data.py      # Script tải dữ liệu từ Kaggle
-│   └── verify_dataset.py     # Script kiểm tra số lượng ảnh và 0% rò rỉ lesion_id
-├── notebooks/                # 01_eda, 02_features, 03_models, 04_error_analysis
-├── src/                      # Mã nguồn tiền xử lý, mô hình, đánh giá, Grad-CAM
-├── models/                   # Chứa link tải trọng số mô hình đã huấn luyện
-├── app/                      # Ứng dụng demo Streamlit/Gradio
-└── reports/                  # Đề xuất Tuần 1, Báo cáo, Model Card, Slide
+│   ├── download_data.py                       # Script tải dataset từ Kaggle
+│   └── verify_dataset.py                      # Kiểm tra toàn vẹn file và 0% rò rỉ lesion_id
+├── notebooks/
+│   └── 01_eda_and_plan.ipynb                  # [Mốc 2] EDA chuyên sâu, kế hoạch tiền xử lý & chỉ số
+├── src/                                       # [Mốc 3-4] Pipeline PyTorch, đánh giá, Grad-CAM
+├── models/                                    # [Mốc 3-4] Liên kết/checkpoint mô hình đã huấn luyện
+├── app/                                       # [Mốc 4] Ứng dụng demo Streamlit/Gradio
+└── reports/
+    └── De_xuat_Du_an_Tuan1_ML13.docx          # [Mốc 1] Đề xuất dự án ML13 (2–3 trang)
 ```
 
-## 4. Hướng dẫn cài đặt & kiểm chứng dữ liệu
+---
+
+## 5. Hướng dẫn cài đặt & tái lập nhanh
+
 ```bash
-# 1. Cài đặt thư viện
+# 1. Clone kho mã nguồn
+git clone https://github.com/pquang0407/ml13-skin-lesion-classification.git
+cd ml13-skin-lesion-classification
+
+# 2. Cài đặt thư viện
 pip install -r requirements.txt
 
-# 2. Tải dataset (cần tài khoản Kaggle) hoặc giải nén thủ công vào data/raw/isic2019
+# 3. Tải dataset từ Kaggle (hoặc giải nén thủ công vào thư mục ../archive)
 python data/download_data.py
 
-# 3. Kiểm tra tính toàn vẹn dữ liệu và xác nhận không rò rỉ lesion_id
-python data/verify_dataset.py --data_dir "D:/bigData/final_exam/archive"
+# 4. Kiểm chứng tự động số lượng ảnh và 0% rò rỉ lesion_id
+python data/verify_dataset.py --data_dir "../archive"
+
+# 5. Chạy Notebook EDA Mốc 2
+jupyter notebook notebooks/01_eda_and_plan.ipynb
 ```
 
-## 5. Tiến độ thực hiện (4 mốc chính + Tuần thi)
-- **Mốc 1 (Tuần 1):** Đề xuất dự án (2–3 trang), kho Git, script tải & kiểm chứng không rò rỉ dữ liệu.
-- **Mốc 2 (Tuần 2):** Notebook EDA chuyên sâu (ảnh, siêu dữ liệu, đường tắt nguồn ảnh, t-SNE/UMAP), kế hoạch tiền xử lý & chỉ số đánh giá.
-- **Mốc 3 (Tuần 3):** Baseline (Majority, Metadata + GBDT, Frozen Embedding + LR) và ít nhất 2 kiến trúc CNN tinh chỉnh (`EfficientNet-B0`, `ConvNeXt-Tiny`/`ResNet-50`) trên Kaggle/Colab GPU T4.
-- **Mốc 4 (Tuần 4):** Hiệu chỉnh xác suất (Temperature Scaling), chọn ngưỡng chuyển khám trên Validation, đánh giá Test 1 lần duy nhất + Bootstrap 95% CI, thí nghiệm chứng minh rò rỉ, phân tích 30 ca sai + Grad-CAM, hoàn thiện App Demo & Model Card.
+---
 
-## 6. Tuyên bố giới hạn y khoa
-Ứng dụng chỉ phục vụ mục đích học thuật và hỗ trợ sàng lọc ảnh soi da (*dermoscopy*), không áp dụng cho ảnh chụp điện thoại thông thường và không thay thế chẩn đoán mô bệnh học của bác sĩ chuyên khoa.
+## 6. Lộ trình thực hiện (5 mốc)
+
+| Mốc | Thời hạn | Nội dung trọng tâm | Sản phẩm | Trạng thái |
+| :---: | :---: | :--- | :--- | :---: |
+| **Mốc 1** | Tuần 1 | Đề xuất dự án, khởi tạo Git, tải & kiểm chứng dataset không rò rỉ, từ điển dữ liệu. | `reports/De_xuat_Du_an_Tuan1_ML13.docx` + Git | **Hoàn thành** |
+| **Mốc 2** | Tuần 2 | EDA chuyên sâu (lệch lớp, nguồn ảnh, `dHash`, `MNAR`, góc đen vignetting, t-SNE), chốt kế hoạch tiền xử lý & chỉ số. | `notebooks/01_eda_and_plan.ipynb` | **Hoàn thành** |
+| **Mốc 3** | Tuần 3 | 3 Baseline (Majority, Metadata + GBDT, Frozen Embedding + LR) + tinh chỉnh 2 kiến trúc CNN (`EfficientNet-B0`, `ResNet-50`/`ConvNeXt-Tiny`), so sánh 2 cách xử lý lệch lớp trên `Val`. | Notebooks 02–03 + 5 slide giữa kỳ | Tiếp theo |
+| **Mốc 4** | Tuần 4 | Temperature Scaling, chọn ngưỡng chuyển khám (`Sensitivity >= 0.90` trên `Val`), chấm `Test` 1 lần + Bootstrap 95% CI, thí nghiệm rò rỉ, phân tích 30 ca sai, Demo App & Model Card. | Demo App + Bảng kết quả + Model Card | Kế hoạch |
+| **Mốc 5** | Tuần thi | Hoàn thiện báo cáo tổng kết, slide bảo vệ, kiểm tra tái lập và bảo vệ vấn đáp. | Đủ 8 sản phẩm + 2 sản phẩm riêng ML13 | Kế hoạch |
+
+---
+
+## 7. Trích dẫn nguồn dữ liệu & Tuyên bố giới hạn y khoa
+
+* **Giấy phép & Nguồn dữ liệu:** Bộ dữ liệu tuân theo giấy phép **CC BY-NC 4.0** (chỉ dùng cho mục đích học thuật, phi thương mại). Dữ liệu gốc từ **ISIC 2019 Challenge**, tổng hợp từ **HAM10000** (ĐH Y Vienna), **BCN_20000** (Bệnh viện Clínic Barcelona) và **MSK** (Memorial Sloan Kettering Cancer Center).
+* **Giới hạn y khoa:** Hệ thống chỉ áp dụng cho ảnh soi da (*dermoscopy*), không áp dụng cho ảnh chụp bằng điện thoại thông thường. Dữ liệu chủ yếu từ bệnh nhân da sáng (châu Âu, Úc, Hoa Kỳ) nên chưa được kiểm định trên làn da châu Á. Kết quả chỉ mang tính chất hỗ trợ sàng lọc, **không thay thế chẩn đoán mô bệnh học của bác sĩ chuyên khoa**.
