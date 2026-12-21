@@ -6,7 +6,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=flat-square)
 ![Dataset](https://img.shields.io/badge/Dataset-ISIC%202019%20(25%2C331%20imgs)-0B7A75?style=flat-square)
 ![Split](https://img.shields.io/badge/Split-Leakage--Free%20by%20lesion__id-2A9D8F?style=flat-square)
-![Milestone](https://img.shields.io/badge/Progress-Milestone%203%20Completed-1D3557?style=flat-square)
+![Milestone](https://img.shields.io/badge/Progress-Milestone%204%20Completed-0B7A75?style=flat-square)
 ![License](https://img.shields.io/badge/Data%20License-CC%20BY--NC%204.0-6C757D?style=flat-square)
 
 ---
@@ -73,6 +73,25 @@ Toàn bộ phân tích tương quan nhãn và đặc trưng được thực hi�
 
 * **Kết luận kỹ thuật Mốc 3 GPU:** (1) `Weighted CE` thắng `WeightedRandomSampler` trên **cả 2 kiến trúc**; (2) **Multimodal CNN (`D1`)** đạt `Mal AUC = 0.9123` và **`Spec @ 90% = 74.88%`** (`+5.18` điểm `%` so với `ResNet-50` chỉ ảnh và `+12.47` điểm `%` so với Baseline `B4`); (3) **Ensemble (`E1`)** đạt đỉnh `BalAcc = 58.11%` và `Macro-F1 = 58.98%` — mở đường kết hợp `A1 + B1 + D1` và hiệu chuẩn **Temperature Scaling** ở Mốc 4.
 
+### 2.3. Kết quả Đánh giá Chính thức trên tập `Test` (`n = 2,575`, chấm đúng 1 lần — Mốc 4, `notebooks/04_calibration_test_and_xai.ipynb`)
+
+Khóa mô hình **`E2 = 0.15 A1 + 0.35 B1 + 0.50 D1`** (`Val BalAcc = 59.36%`, `Macro-F1 = 61.22%`), hiệu chuẩn **Temperature Scaling ($T^* = 1.0927$, `ECE = 0.031`, `NLL: 0.7076 -> 0.7052`)**, khóa 4 chính sách ngưỡng `P1..P4` trên `Val` rồi đánh giá **đúng 1 lần duy nhất** trên `Test (2,575)` kèm **Bootstrap `2,000` lần theo cụm `lesion_id`**:
+
+| Thước đo trên `Test` (`E2 Calibrated`, `P1`: `t* = 0.29822`) | Ước lượng điểm | Khoảng tin cậy `95% CI` |
+| :--- | :---: | :---: |
+| **Accuracy (8 lớp)** | `72.00%` | `[69.05%, 74.73%]` |
+| **Balanced Accuracy (8 lớp)** | `50.04%` | `[44.14%, 57.29%]` |
+| **Macro-F1 (8 lớp)** | `51.03%` | `[44.91%, 56.83%]` |
+| **Malignant ROC-AUC** | **`0.9012`** | **`[0.8793, 0.9210]`** |
+| **Sensitivity chuyển khám gộp (`P1`)** | `88.95%` | `[85.83%, 91.87%]` |
+| **Sensitivity riêng `MEL` (`P1`)** | `81.63%` | `[75.18%, 87.05%]` |
+| **Specificity (`P1`)** | `70.79%` | `[67.31%, 74.33%]` |
+| **Tỷ lệ chuyển khám (`P1`)** | `51.46%` (`1,325 / 2,575`) | `[48.05%, 54.59%]` |
+
+* **Phát hiện XAI & Phân tích 30 ca sai (Grad-CAM `ResNet-50 layer4` + `AttentionInsideMask`):**
+  * `AttentionInsideMask` trên `30` ca đúng là `0.4237` vs `30` ca sai là `0.4069`; trong nhóm sai, **`BCN` (`0.3518`) thấp hơn hẳn `HAM` (`0.4458`)** và nhóm **`BCN_Artifact_err`** (góc đen TB `30.1%`) tụt xuống chỉ còn **`0.147` (`14.7%`)** — chứng minh định lượng tác động của artifact góc đen phát hiện từ EDA Mốc 2.
+  * Xem đầy đủ bảng 4 chính sách `P1..P4`, Domain Shift theo nguồn và giới hạn lâm sàng tại [reports/MODEL_CARD.md](reports/MODEL_CARD.md).
+
 ---
 
 ## 3. Dataset & Cơ cấu 8 lớp tổn thương da
@@ -106,18 +125,25 @@ ml13-skin-lesion-classification/
 │   └── verify_dataset.py                      # Kiểm tra toàn vẹn file và 0% rò rỉ lesion_id
 ├── notebooks/
 │   ├── 01_eda_and_plan.ipynb                  # [Mốc 2] EDA chuyên sâu, kế hoạch tiền xử lý & chỉ số
-│   ├── 02_baselines_and_features.ipynb        # [Mốc 3] 3 Baseline, Fusion Img+Meta, Mask-Crop & Domain Shift
-│   └── 03_cnn_finetuning.ipynb                # [Mốc 3] Fine-tune 2 giai đoạn EfficientNet-B0 & ResNet-50 (GPU T4)
+│   ├── 02_baselines_and_features.ipynb        # [Mốc 3] 6 Baseline, Fusion Img+Meta, Mask-Crop & Leakage 5-fold
+│   ├── 03_cnn_finetuning.ipynb                # [Mốc 3] Fine-tune 7 cấu hình CNN + Multimodal + TTA-4 (Colab Pro)
+│   └── 04_calibration_test_and_xai.ipynb      # [Mốc 4] Temperature Scaling, Test 1 lần + Bootstrap 2000x & Grad-CAM
 ├── src/
 │   ├── __init__.py
 │   ├── ml13_utils.py                          # Tiền xử lý siêu dữ liệu, mask-crop & tìm ngưỡng chính xác
+│   ├── cnn_models.py                          # MultimodalSkinNet, Temperature Scaling, Bootstrap CI & Grad-CAM
 │   └── extract_embeddings.py                  # Script tái lập cache embedding MobileNetV3-Small từ GitHub
 ├── tests/
-│   └── test_ml13_pipeline.py                  # Unit tests kiểm chứng tiền xử lý, ngưỡng chính xác & mask-crop
-├── models/                                    # [Mốc 3-4] Liên kết/checkpoint mô hình đã huấn luyện
-├── app/                                       # [Mốc 4] Ứng dụng demo Streamlit/Gradio
+│   └── test_ml13_pipeline.py                  # 7 Unit tests kiểm chứng toàn bộ pipeline
+├── models/
+│   ├── meta_preprocessor.joblib               # Bộ tiền xử lý siêu dữ liệu đã fit trên Train
+│   └── locked_deployment_config.json          # Cấu hình khóa E2 (trọng số, T* = 1.0927, 4 ngưỡng P1..P4)
+├── app/
+│   └── app.py                                 # [Mốc 4] Ứng dụng Demo Streamlit 4 trang (Triage + Grad-CAM + Model Card)
 └── reports/
-    └── De_xuat_Du_an_Tuan1_ML13.docx          # [Mốc 1] Đề xuất dự án ML13 (2–3 trang)
+    ├── De_xuat_Du_an_Tuan1_ML13.docx          # [Mốc 1] Đề xuất dự án ML13 (2–3 trang)
+    ├── MODEL_CARD.md                          # [Mốc 4] Model Card lâm sàng & giới hạn sử dụng
+    └── tables/                                # Bảng kết quả t02..t04d (CSV đối chiếu báo cáo)
 ```
 
 ---
@@ -147,7 +173,11 @@ python -m nbconvert --to notebook --execute --inplace notebooks/02_baselines_and
 
 # 7. Chạy Notebook 03 (7 cấu hình CNN + Multimodal Fusion + TTA-4 + Ensemble) trên Google Colab Pro (GPU A100/L4)
 #    -> Mở notebooks/03_cnn_finetuning.ipynb trên Colab, chọn GPU A100 (~12-18 phút) hoặc L4 (~25 phút) và bấm Run All.
-#    -> Toàn bộ checkpoint, val_logits_*_tta4.npz, meta_preprocessor.joblib và t03_cnn_runs_log.csv tự lưu về Google Drive / MyDrive / ML13_outputs/.
+# 8. Chạy Notebook Mốc 4 (Calibration, Test 1 lần + Bootstrap 2,000x & Grad-CAM 30 ca sai)
+python -m nbconvert --to notebook --execute --inplace notebooks/04_calibration_test_and_xai.ipynb
+
+# 9. Khởi chạy ứng dụng Demo Streamlit 4 trang
+streamlit run app/app.py
 ```
 
 * **Thời gian chạy ước tính:** `01_eda_and_plan.ipynb` (~1 phút CPU); trích embedding lần đầu `src/extract_embeddings.py` (~10 phút CPU, lưu đệm dùng lại tức thì); `02_baselines_and_features.ipynb` (~2.5 phút CPU); `03_cnn_finetuning.ipynb` (~12–18 phút trên Colab Pro A100).
@@ -161,8 +191,8 @@ python -m nbconvert --to notebook --execute --inplace notebooks/02_baselines_and
 | **Mốc 1** | Tuần 1 | Đề xuất dự án, khởi tạo Git, tải & kiểm chứng dataset không rò rỉ, từ điển dữ liệu. | `reports/De_xuat_Du_an_Tuan1_ML13.docx` + Git | **Hoàn thành** |
 | **Mốc 2** | Tuần 2 | EDA chuyên sâu (lệch lớp, nguồn ảnh, `dHash`, `MNAR`, góc đen vignetting, t-SNE), chốt kế hoạch tiền xử lý & chỉ số. | `notebooks/01_eda_and_plan.ipynb` | **Hoàn thành** |
 | **Mốc 3** | Tuần 3 | 6 Baseline CPU + thí nghiệm Data Leakage 5-fold + **7 cấu hình CNN Fine-tuning (`EfficientNet-B0`, `ResNet-50`, Tuning `LR/Aug`, `Multimodal CNN`, `TTA-4`, `Ensemble`)** chạy xong trên Colab Pro. | `02_baselines_and_features.ipynb`, `03_cnn_finetuning.ipynb`, `t02..t03` | **Hoàn thành 100%** |
-| **Mốc 4** | Tuần 4 | Chạy `03_cnn_finetuning.ipynb` trên GPU T4, Temperature Scaling, chọn ngưỡng chuyển khám (`Sensitivity >= 0.90` trên `Val`), chấm `Test` 1 lần + Bootstrap 95% CI, thí nghiệm rò rỉ, Demo App & Model Card. | Demo App + Bảng kết quả + Model Card | Tiếp theo |
-| **Mốc 5** | Tuần thi | Hoàn thiện báo cáo tổng kết, slide bảo vệ, kiểm tra tái lập và bảo vệ vấn đáp. | Đủ 8 sản phẩm + 2 sản phẩm riêng ML13 | Kế hoạch |
+| **Mốc 4** | Tuần 4 | Khóa Ensemble `E2`, Temperature Scaling (`T*=1.0927`), 4 chính sách ngưỡng `P1..P4`, chấm `Test` 1 lần + Bootstrap 2,000× theo `lesion_id`, Grad-CAM `AttentionInsideMask` (30 ca sai), **Model Card** & **Demo Streamlit 4 trang**. | `04_calibration_test_and_xai.ipynb`, `app/app.py`, `reports/MODEL_CARD.md`, `t04..t04d` | **Hoàn thành 100%** |
+| **Mốc 5** | Tuần thi | Hoàn thiện báo cáo tổng kết PDF, slide bảo vệ, video demo dự phòng và bảo vệ vấn đáp. | Báo cáo + Slide + Video | Tiếp theo |
 
 ---
 

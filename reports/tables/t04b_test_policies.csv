@@ -1,0 +1,5 @@
+Policy,Dieu_kien,t_locked,Test_Sens_Gop_pct,Test_Sens_MEL_pct,Test_Spec_pct,Test_Referral_n,Test_Referral_pct,Test_Missed_All,Test_Missed_MEL
+P1,Sens gop >= 90% (Chinh thuc),0.29822,88.95,81.63,70.79,1325,51.46,106,81
+P2,Sens gop & MEL >= 90% (Uu tien MEL),0.21332,92.7,87.53,62.81,1490,57.86,70,55
+P3,Sens gop >= 95% (An toan cao),0.19022,94.37,90.02,59.78,1555,60.39,54,44
+P4,Sens gop >= 90% & MEL >= 95% (Bao ve MEL toi da),0.15332,95.52,92.29,53.47,1668,64.78,43,34

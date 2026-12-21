@@ -1,0 +1,43 @@
+{
+  "model_name": "E2_Calibrated_Ensemble(0.15A1+0.35B1+0.50D1)",
+  "ensemble_weights": {
+    "A1": 0.15,
+    "B1": 0.35,
+    "D1": 0.5
+  },
+  "temperature": 1.0926741514527927,
+  "class_names": [
+    "AK",
+    "BCC",
+    "BKL",
+    "DF",
+    "MEL",
+    "NV",
+    "SCC",
+    "VASC"
+  ],
+  "malignant_indices": [
+    0,
+    1,
+    4,
+    6
+  ],
+  "policies": {
+    "P1": {
+      "label": "Sens gop >= 90% (Chinh thuc)",
+      "threshold": 0.29821925029533536
+    },
+    "P2": {
+      "label": "Sens gop & MEL >= 90% (Uu tien MEL)",
+      "threshold": 0.21332479255142917
+    },
+    "P3": {
+      "label": "Sens gop >= 95% (An toan cao)",
+      "threshold": 0.19022449084692045
+    },
+    "P4": {
+      "label": "Sens gop >= 90% & MEL >= 95% (Bao ve MEL toi da)",
+      "threshold": 0.1533204244762687
+    }
+  }
+}

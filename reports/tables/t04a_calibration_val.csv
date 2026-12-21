@@ -1,0 +1,3 @@
+Trang_thai_E2_Val,Temperature_T,BalAcc,MacroF1,NLL,ECE_15bins,Brier_Score,MalAUC,Spec_at_90
+Truoc Temperature Scaling (T=1.0),1.0,0.5936,0.6122,0.7076,0.03,0.36,0.9146,0.7444
+Sau Temperature Scaling (T*=1.0927),1.0927,0.5936,0.6122,0.7052,0.031,0.3604,0.915,0.7425

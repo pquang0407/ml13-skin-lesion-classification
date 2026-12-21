@@ -1,0 +1,68 @@
+# Model Card — ML13 Skin Lesion Classification & Clinical Referral Triage
+
+## 1. Thông tin tổng quan (Model Details)
+* **Tên hệ thống:** `ML13 — E2 Calibrated Multimodal Skin Lesion Triage`
+* **Phiên bản:** `v1.0` (khóa tại Mốc 4, `models/locked_deployment_config.json`)
+* **Sinh viên thực hiện:** Nguyễn Văn Phú Quang (`MSSV: 2451267575`)
+* **Kiến trúc:** Weighted Logits Ensemble gồm 3 mạng CNN tinh chỉnh 2 giai đoạn + TTA-4:
+  * `15%` `EfficientNet-B0` (Smooth Class-Weighted Cross-Entropy)
+  * `35%` `ResNet-50` (Smooth Class-Weighted Cross-Entropy)
+  * `50%` `Multimodal ResNet-50 + Metadata MLP` (ảnh `224x224` kết hợp `14` đặc trưng lâm sàng: tuổi + cờ thiếu tuổi, giới tính, vị trí giải phẫu)
+* **Hiệu chuẩn xác suất:** Temperature Scaling ($T^* = 1.0927$, `fit` duy nhất trên `Val`).
+* **Đầu ra:** Xác suất 8 lớp tổn thương da (`AK, BCC, BKL, DF, MEL, NV, SCC, VASC`) và xác suất chuyển khám nhóm ác tính/tiền ung thư $p_{\text{mal}} = p_{\text{AK}} + p_{\text{BCC}} + p_{\text{MEL}} + p_{\text{SCC}}$.
+
+---
+
+## 2. Mục đích sử dụng & Phạm vi áp dụng (Intended Use)
+* **Mục đích:** Công cụ nghiên cứu học thuật mô phỏng hỗ trợ sàng lọc tuyến cơ sở để **ưu tiên chuyển khám bác sĩ chuyên khoa da liễu** dựa trên ảnh **soi da (dermoscopy)** và thông tin bệnh án cơ bản.
+* **KHÔNG dùng cho:**
+  * Ảnh chụp bằng camera điện thoại thông thường (không qua kính soi da dermatoscope).
+  * Chẩn đoán xác định thay thế bác sĩ chuyên khoa hoặc sinh thiết mô bệnh học.
+  * Tự quyết định loại trừ ung thư ở bệnh nhân có biểu hiện lâm sàng nghi ngờ.
+
+---
+
+## 3. Dữ liệu huấn luyện & Đánh giá (Dataset & Leakage Audit)
+* **Nguồn dữ liệu:** `ISIC 2019 Preprocessed, Leakage-Free Split` (tổng hợp từ `BCN_20000`, `HAM10000`, `MSK`), giấy phép học thuật **CC BY-NC 4.0**.
+* **Phân chia cố định theo `lesion_id`:** `Train = 20,308` (`80.17%`) | `Val = 2,448` (`9.66%`) | `Test = 2,575` (`10.17%`).
+* **Kiểm chứng rò rỉ:** `0` `lesion_id` trùng giữa 3 tập trên `11,847` tổn thương có mã định danh. `2,084` ảnh thiếu mã (`No_ID`) đã được kiểm tra `dHash 64-bit` (`0` ảnh trùng tuyệt đối, `7` ảnh `1.68%` gần trùng `Hamming <= 4`). Thí nghiệm 5-fold đối chứng trên `Train` chứng minh chia ngẫu nhiên theo ảnh làm trùng `1,835.4` `lesion_id`/fold và thổi phồng giả tạo `Balanced Accuracy` thêm `+5.83` điểm `%`.
+
+---
+
+## 4. Hiệu năng chính thức trên tập `Test` (`n = 2,575`, chấm đúng 1 lần duy nhất)
+
+### 4.1. Chỉ số tổng hợp (Chính sách chính thức `P1`: `t* = 0.29822`, Bootstrap `2,000` lần theo `lesion_id`)
+| Thước đo | Ước lượng điểm (`Test`) | Khoảng tin cậy `95% CI` |
+| :--- | :---: | :---: |
+| **Accuracy (8 lớp)** | `72.00%` | `[69.05%, 74.73%]` |
+| **Balanced Accuracy (8 lớp)** | `50.04%` | `[44.14%, 57.29%]` |
+| **Macro-F1 (8 lớp)** | `51.03%` | `[44.91%, 56.83%]` |
+| **Malignant ROC-AUC** | **`0.9012`** | **`[0.8793, 0.9210]`** |
+| **Sensitivity chuyển khám gộp (`P1`)** | `88.95%` | `[85.83%, 91.87%]` |
+| **Sensitivity riêng `MEL` (`P1`)** | `81.63%` | `[75.18%, 87.05%]` |
+| **Specificity (`P1`)** | `70.79%` | `[67.31%, 74.33%]` |
+| **Tỷ lệ chuyển khám (`P1`)** | `51.46%` (`1,325 / 2,575`) | `[48.05%, 54.59%]` |
+
+### 4.2. So sánh 4 chính sách ngưỡng chuyển khám đã khóa trên `Val` áp dụng lên `Test`
+| Chính sách | Điều kiện thiết kế trên `Val` | Ngưỡng `t*` | `Test Sens gộp` | `Test Sens MEL` | `Test Spec` | Tỷ lệ chuyển khám | Bỏ sót tổng / `MEL` |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **P1** | `Sens gộp >= 90%` (Chính thức) | `0.29822` | `88.95%` | `81.63%` | `70.79%` | `51.46%` | `106` / `81` |
+| **P2** | `Sens gộp & MEL >= 90%` (Ưu tiên `MEL`) | `0.21332` | `92.70%` | `87.53%` | `62.81%` | `57.86%` | `70` / `55` |
+| **P3** | `Sens gộp >= 95%` (An toàn cao) | `0.19022` | `94.37%` | **`90.02%`** | `59.78%` | `60.39%` | `54` / `44` |
+| **P4** | `MEL >= 95%` (Bảo vệ tối đa) | `0.15332` | `95.52%` | `92.29%` | `53.47%` | `64.78%` | `43` / `34` |
+
+### 4.3. Hiệu năng theo nguồn thu thập ảnh (`Domain Shift` tại `P1` trên `Test`)
+| Nguồn ảnh | `n_Test` (`n_Mal`) | `Balanced Acc` | `Sensitivity P1 (95% CI)` | `Specificity P1 (95% CI)` | Tỷ lệ chuyển khám |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`BCN`** | `1,290` (`728`) | `45.28%` | `90.93% [0.872, 0.947]` | `51.60% [0.449, 0.596]` | `72.40%` |
+| **`HAM`** | `995` (`179`) | `52.01%` | `84.92% [0.782, 0.905]` | `82.11% [0.788, 0.848]` | `29.95%` |
+| **`MSK`** | `79` (`23`) | `66.45%` | `82.61% [0.667, 0.967]` | `75.00% [0.636, 0.865]` | `41.77%` |
+| **`No_ID`** | `211` (`29`) | `68.21%` | `68.97% [0.522, 0.855]` | `78.02% [0.715, 0.840]` | `28.44%` |
+
+---
+
+## 5. Giới hạn, Rủi ro & Phân tích lỗi (Limitations & Ethical Considerations)
+1. **Chênh lệch nhân khẩu học & màu da:** Dữ liệu ISIC 2019 chủ yếu thu thập tại châu Âu, Úc và Bắc Mỹ (nhóm da sáng Fitzpatrick I–III); **chưa được kiểm định trên làn da châu Á hoặc da sẫm màu**.
+2. **Độ bất định ở các lớp hiếm:** `DF` (`22` ảnh test, Recall `31.82%`), `VASC` (`26` ảnh test, Recall `38.46%`) và `AK` (`85` ảnh test, Recall `27.06%`) có cỡ mẫu nhỏ và độ biến động cao giữa `Val` và `Test`.
+3. **Domain Shift & Artifact góc đen (`BCN`):** Phân tích Grad-CAM định lượng cho thấy trên `4` ca lỗi artifact `BCN` (góc đen TB `30.1%`), tỷ lệ chú ý nằm trong mặt nạ tổn thương (`AttentionInsideMask`) tụt xuống chỉ còn **`14.7%`** (so với `44.6%` trên `HAM` và `42.4%` trên nhóm dự đoán đúng).
+4. **Rủi ro bỏ sót `MEL -> NV`:** Các ca Melanoma giai đoạn sớm có hình thái giống nốt ruồi lành tính (`NV`) là nguyên nhân bỏ sót nghiêm trọng nhất (`0/8` ca trong nhóm mẫu phân tích được chuyển khám ở `P1`). Cần cân nhắc chính sách `P2`/`P3` trong môi trường sàng lọc ưu tiên an toàn.
