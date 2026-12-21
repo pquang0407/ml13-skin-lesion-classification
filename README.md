@@ -58,6 +58,21 @@ Toàn bộ phân tích tương quan nhãn và đặc trưng được thực hi�
   * **Thí nghiệm minh họa Data Leakage (5-fold trên `Train`):** Chia ngẫu nhiên theo ảnh gây trùng **`1,835.4` `lesion_id`/fold** và thổi phồng giả tạo **`Balanced Accuracy` thêm `+5.83%`** (`54.21%` vs `48.38%` khi chia theo `lesion_id`).
   * **Chênh lệch theo nguồn ảnh tại `t* = 0.29882` (`B4`):** `BCN` (`Sens = 93.33%`, `Spec = 42.83%`, chuyển khám `75.11%`) vs `HAM` (`Sens = 83.89%`, `Spec = 76.37%`, chuyển khám `36.16%`).
 
+### 2.2. Kết quả Fine-tuning 7 cấu hình CNN + Ensemble trên tập `Val` (Mốc 3 GPU — `notebooks/03_cnn_finetuning.ipynb`, Colab Pro)
+
+| Run | Kiến trúc | Xử lý lệch lớp | Meta | `TTA4 BalAcc` | `TTA4 Macro-F1` | **`TTA4 Mal AUC`** | `Sens MEL` | **`Spec @ 90%`** |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`E1_Ensemble (0.3Eff+0.7Res)`** | `EffNet-B0 + ResNet-50` | Ensemble | Không | **`0.5811`** | **`0.5898`** | `0.9019` | `0.8342` | `0.7257` |
+| **`B1_resnet50_wloss`** | `ResNet-50` | Weighted CE | Không | `0.5766` | `0.5684` | `0.8954` | `0.8238` | `0.6970` |
+| **`D1_multimodal_fusion`** | `ResNet-50 + Meta MLP` | Weighted CE | **Có** | `0.5596` *(single: `0.5727`)* | `0.5733` *(single: `0.5820`)* | **`0.9123`** | **`0.8497`** | **`0.7488`** |
+| `A1_effnet_wloss` | `EfficientNet-B0` | Weighted CE | Không | `0.5571` | `0.5793` | `0.8941` | `0.8497` | `0.6739` |
+| `A2_effnet_sampler` | `EfficientNet-B0` | Sampler ($\alpha=0.65$) | Không | `0.5487` | `0.5330` | `0.8827` | `0.8394` | `0.6546` |
+| `C1_tune_lr5e5` | `ResNet-50` (`LR=5e-5`) | Weighted CE | Không | `0.5465` | `0.5535` | `0.8960` | `0.8290` | `0.6914` |
+| `B2_resnet50_sampler` | `ResNet-50` | Sampler ($\alpha=0.65$) | Không | `0.5464` | `0.5167` | `0.8849` | `0.8264` | `0.6353` |
+| `C2_tune_aug_strong` | `ResNet-50` (Aug mạnh) | Weighted CE | Không | `0.5455` | `0.5533` | `0.8939` | `0.8264` | `0.6789` |
+
+* **Kết luận kỹ thuật Mốc 3 GPU:** (1) `Weighted CE` thắng `WeightedRandomSampler` trên **cả 2 kiến trúc**; (2) **Multimodal CNN (`D1`)** đạt `Mal AUC = 0.9123` và **`Spec @ 90% = 74.88%`** (`+5.18` điểm `%` so với `ResNet-50` chỉ ảnh và `+12.47` điểm `%` so với Baseline `B4`); (3) **Ensemble (`E1`)** đạt đỉnh `BalAcc = 58.11%` và `Macro-F1 = 58.98%` — mở đường kết hợp `A1 + B1 + D1` và hiệu chuẩn **Temperature Scaling** ở Mốc 4.
+
 ---
 
 ## 3. Dataset & Cơ cấu 8 lớp tổn thương da
@@ -145,7 +160,7 @@ python -m nbconvert --to notebook --execute --inplace notebooks/02_baselines_and
 | :---: | :---: | :--- | :--- | :---: |
 | **Mốc 1** | Tuần 1 | Đề xuất dự án, khởi tạo Git, tải & kiểm chứng dataset không rò rỉ, từ điển dữ liệu. | `reports/De_xuat_Du_an_Tuan1_ML13.docx` + Git | **Hoàn thành** |
 | **Mốc 2** | Tuần 2 | EDA chuyên sâu (lệch lớp, nguồn ảnh, `dHash`, `MNAR`, góc đen vignetting, t-SNE), chốt kế hoạch tiền xử lý & chỉ số. | `notebooks/01_eda_and_plan.ipynb` | **Hoàn thành** |
-| **Mốc 3** | Tuần 3 | 3 Baseline (Majority, Metadata + HGB/LR, Frozen Embedding + LR), Fusion Img+Meta, Mask-Crop & chuẩn bị fine-tune 2 CNN (`EfficientNet-B0`, `ResNet-50`) trên GPU T4. | `02_baselines_and_features.ipynb`, `03_cnn_finetuning.ipynb`, `src/ml13_utils.py` | **Hoàn thành (CPU) / Sẵn sàng GPU** |
+| **Mốc 3** | Tuần 3 | 6 Baseline CPU + thí nghiệm Data Leakage 5-fold + **7 cấu hình CNN Fine-tuning (`EfficientNet-B0`, `ResNet-50`, Tuning `LR/Aug`, `Multimodal CNN`, `TTA-4`, `Ensemble`)** chạy xong trên Colab Pro. | `02_baselines_and_features.ipynb`, `03_cnn_finetuning.ipynb`, `t02..t03` | **Hoàn thành 100%** |
 | **Mốc 4** | Tuần 4 | Chạy `03_cnn_finetuning.ipynb` trên GPU T4, Temperature Scaling, chọn ngưỡng chuyển khám (`Sensitivity >= 0.90` trên `Val`), chấm `Test` 1 lần + Bootstrap 95% CI, thí nghiệm rò rỉ, Demo App & Model Card. | Demo App + Bảng kết quả + Model Card | Tiếp theo |
 | **Mốc 5** | Tuần thi | Hoàn thiện báo cáo tổng kết, slide bảo vệ, kiểm tra tái lập và bảo vệ vấn đáp. | Đủ 8 sản phẩm + 2 sản phẩm riêng ML13 | Kế hoạch |
 
