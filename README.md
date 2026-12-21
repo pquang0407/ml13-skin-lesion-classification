@@ -107,7 +107,7 @@ ml13-skin-lesion-classification/
 
 ---
 
-## 5. Hướng dẫn cài đặt & tái lập nhanh
+## 5. Hướng dẫn cài đặt & tái lập toàn bộ dự án
 
 ```bash
 # 1. Clone kho mã nguồn
@@ -117,15 +117,25 @@ cd ml13-skin-lesion-classification
 # 2. Cài đặt thư viện
 pip install -r requirements.txt
 
-# 3. Tải dataset từ Kaggle (hoặc giải nén thủ công vào thư mục ../archive)
-python data/download_data.py
+# 3. Tải & đồng bộ dataset từ Kaggle vào ../archive
+python data/download_data.py --out_dir ../archive
 
-# 4. Kiểm chứng tự động số lượng ảnh và 0% rò rỉ lesion_id
+# 4. Kiểm chứng tự động số lượng ảnh (25,331) và 0% rò rỉ lesion_id
 python data/verify_dataset.py --data_dir "../archive"
 
-# 5. Chạy Notebook EDA Mốc 2
-jupyter notebook notebooks/01_eda_and_plan.ipynb
+# 5. Chạy bộ 7 Unit Tests (kiểm tra tiền xử lý, ngưỡng chính xác, mask-crop, 0 overlap)
+python tests/test_ml13_pipeline.py
+
+# 6. Chạy tuần tự Notebook Mốc 2 (EDA) & Mốc 3 (Baselines + Leakage 5-fold, tự tạo cache embedding nếu chưa có)
+python -m nbconvert --to notebook --execute --inplace notebooks/01_eda_and_plan.ipynb
+python -m nbconvert --to notebook --execute --inplace notebooks/02_baselines_and_features.ipynb
+
+# 7. Chạy Notebook 03 (7 cấu hình CNN + Multimodal Fusion + TTA-4 + Ensemble) trên Google Colab Pro (GPU A100/L4)
+#    -> Mở notebooks/03_cnn_finetuning.ipynb trên Colab, chọn GPU A100 (~12-18 phút) hoặc L4 (~25 phút) và bấm Run All.
+#    -> Toàn bộ checkpoint, val_logits_*_tta4.npz, meta_preprocessor.joblib và t03_cnn_runs_log.csv tự lưu về Google Drive / MyDrive / ML13_outputs/.
 ```
+
+* **Thời gian chạy ước tính:** `01_eda_and_plan.ipynb` (~1 phút CPU); trích embedding lần đầu `src/extract_embeddings.py` (~10 phút CPU, lưu đệm dùng lại tức thì); `02_baselines_and_features.ipynb` (~2.5 phút CPU); `03_cnn_finetuning.ipynb` (~12–18 phút trên Colab Pro A100).
 
 ---
 

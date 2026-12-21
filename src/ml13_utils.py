@@ -141,7 +141,7 @@ def find_triage_threshold(
                 best_spec = spec
                 best_sens = sens
     return {
-        "threshold": round(best_t, 5),
+        "threshold": float(best_t),
         "sensitivity": round(best_sens, 4),
         "specificity": round(best_spec, 4),
     }
