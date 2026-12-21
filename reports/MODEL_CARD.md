@@ -91,12 +91,13 @@
 * **Kiểm định định lượng bộ phát hiện OOD cố định (`MobileNetV3-Small`, 64 prototype):** Trên `2,448` ảnh soi da `Val` vs **đúng `100` ảnh ngoài miền cố định** (7 nhóm đồ họa/tài liệu/nhiễu), đạt **`AUROC = 1.0000`** (`100.00%` TPR tại `p1% = 0.7845`). Tỷ lệ từ chối nhầm ảnh soi da hợp lệ tại `p1%` là **`1.02%`** trên `Val` và **`2.50%`** trên tập **`Test` độc lập (`280` ảnh)** *(chưa kiểm định trên ảnh da chụp bằng điện thoại thông thường)*.
 
 ### 4.5. Thí nghiệm điểm thưởng: Đánh giá trên `280` ảnh gốc ISIC 2019 chưa tiền xử lý (`t04i_raw_vs_preprocessed_test.csv`)
-| Đầu vào (`280` cặp ảnh Test, `275` cụm `lesion_id`, độ phân giải gốc TB `600×450`) | `BalAcc` | `Macro-F1` | `Mal AUC` | `Sens P1` | `Sens MEL` | `Spec P1` | `ECE` | `OOD Reject p1%` |
+| Đầu vào (`280/300` ảnh tải thành công, `275` cụm `lesion_id`; độ phân giải gốc trung vị `600×450`, TB `~768×678`) | `BalAcc` | `Macro-F1` | `Mal AUC` | `Sens P1` | `Sens MEL` | `Spec P1` | `ECE` | `OOD Reject p1%` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`Preprocessed_224` (Kaggle)** | `52.86%` | `56.79%` | `0.8997` | `88.14%` | `85.71%` | `76.54%` | `0.0821` | `2.50%` |
-| **`Raw_Original_ISIC` (Chưa tiền xử lý)** | **`30.97%`** | **`32.88%`** | `0.8842` | **`53.39%`** | **`50.00%`** | `93.21%` | **`0.2941`** | **`57.86%`** *(cảnh báo `p5%`: `85.36%`)* |
+| **`Raw_Original_ISIC` (Chưa tiền xử lý)** | **`30.97%`** | **`32.88%`** | `0.8842` | **`53.39%`** | **`50.00%`** | `93.21%` | **`0.2941`** | **`57.86%`** |
 
-* **Ý nghĩa:** Mô hình phụ thuộc rõ rệt vào quy trình tiền xử lý (`BalAcc` giảm `21.89` điểm `%`, `Sens P1` giảm `34.75` điểm `%`, `ECE` tăng `3.58x`, `42.50%` ảnh đổi nhãn và `26.43%` lật chuyển khám) dù khả năng xếp hạng `Mal AUC` vẫn giữ `0.8842`. Điểm tích cực là bộ OOD khóa tự động chặn được **`57.86%`** (và cảnh báo **`85.36%`**) ảnh gốc sai khác tiền xử lý.
+* **Phạm vi mẫu & Kiểm định Bootstrap ghép cặp `5,000` lần (`275` cụm `lesion_id`):** Mẫu phân tầng tăng đại diện các lớp hiếm (`HAM = 168`, `BCN = 111`, `MSK = 1`, không có `No_ID`; `20/300` ảnh tải thất bại), mọi kết luận giới hạn trong phạm vi mẫu `280` ảnh này. Khi chuyển sang ảnh gốc, `Sensitivity P1` giảm **`-34.75` điểm `%`** (`95% CI` nằm hoàn toàn âm, không chứa `0`), **bỏ sót thêm `41` ca ác tính (`FN: 14 -> 55`; `MEL` bỏ sót `6 -> 21`)**, `42.50%` ảnh đổi nhãn và `26.43%` lật chuyển khám (`71` mất chuyển khám, `3` thêm) dù `Mal AUC` giữ `0.8842`.
+* **Phân rã 3 trạng thái OOD loại trừ lẫn nhau trên `280` ảnh gốc:** **`Từ chối (Reject)` = `162` (`57.86%`)**, **`Chỉ cảnh báo (Borderline)` = `77` (`27.50%`)**, **`Chấp nhận (In-domain)` = `41` (`14.64%`)** (tổng gắn cờ `85.36%`; `50/55 = 90.91%` ca bị `P1` bỏ sót trên ảnh gốc cũng nằm trong nhóm bị OOD gắn cờ — phản ánh khả năng phát hiện sai lệch tiền xử lý đầu vào chứ không phải cơ chế bắt lỗi chọn lọc).
 
 ---
 
