@@ -92,7 +92,8 @@ Khóa mô hình **`E2 = 0.15 A1 + 0.35 B1 + 0.50 D1`** (`Val BalAcc = 59.36%`, `
 * **Phát hiện XAI, phân rã 71% & Hậu kiểm Logit Adjustment:**
   * **ROC-AUC 8 lớp & phân rã mức giảm:** `Macro ROC-AUC = 0.9244`, nhưng riêng 2 lớp hiếm **`VASC` (`12` cụm tổn thương test, AUC `0.9581`)** và **`DF` (`13` cụm, AUC `0.9531`)** chiếm **`71.0%`** mức giảm `Balanced Accuracy` từ `Val` (`59.36%`) xuống `Test` (`50.04%`).
   * **Hậu kiểm Logit Adjustment (`t04f_logit_adjustment_ablation.csv`, chọn $\tau$ duy nhất trên `Val`, giữ nguyên `v1` chính thức):** $\tau = 0.76$ nâng `Val BalAcc` lên **`65.05%`** và `Test BalAcc` lên **`53.32%`** (`+3.28` điểm `%`); $\tau = 0.30$ đạt `Test BalAcc = 52.65%` trong khi giữ nguyên `Macro-F1 = 50.80%` và không đổi `Mal AUC = 0.9012`.
-  * **Grad-CAM (nhánh `D1` chiếm 50% trọng số `E2`) & `AttentionInsideMask`:** `30` ca đúng đạt `0.4237` vs `30` ca sai `0.4069`; trong nhóm sai, **`BCN` (`0.3518`) thấp hơn hẳn `HAM` (`0.4458`)** và `BCN_Artifact_err` (góc đen TB `30.1%`) tụt xuống **`0.147` (`14.7%`)**.
+  * **Grad-CAM (nhánh `D1` chiếm 50% trọng số `E2`) & `AttentionLift`:** `30` ca đúng đạt `AttentionInsideMask = 0.4237` (`AttentionLift = 2.519x`) vs `30` ca sai `0.4069` (`1.609x`); trong nhóm sai, **`BCN` (`0.3518`) thấp hơn hẳn `HAM` (`0.4458`)** và `BCN_Artifact_err` (góc đen TB `30.1%`) tụt xuống **`0.147` (`14.7%`)**.
+  * **Phản thực Metadata, Thiếu Metadata & Kiểm định OOD (`t04g`, `t04h`):** Đổi vị trí sang `palms/soles` (giữ nguyên ảnh) làm `P(MEL)` tăng `+5.84%` (`FlipCls = 11.50%`), giới tính hầu như không lệch (`FlipRef <= 0.82%`); che toàn bộ metadata về `"Không rõ"` vẫn giữ `Mal AUC = 0.8929` nhưng `Sens P1` giảm còn `84.36%`. Bộ OOD `MobileNetV3-Small` đạt **`AUROC = 0.9999`** (`100%` TPR, `1.02%` Val FPR tại `p1% = 0.7845`).
   * Xem đầy đủ bảng 4 chính sách `P1..P4`, ROC-AUC 8 lớp, Domain Shift theo nguồn và giới hạn lâm sàng tại [reports/MODEL_CARD.md](reports/MODEL_CARD.md).
 
 ---

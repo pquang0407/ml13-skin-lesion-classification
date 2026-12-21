@@ -82,6 +82,14 @@
 | **`MSK`** | `79` (`23`) | `66.45%` | `82.61% [0.667, 0.967]` | `75.00% [0.636, 0.865]` | `41.77%` |
 | **`No_ID`** | `211` (`29`) | `68.21%` | `68.97% [0.522, 0.855]` | `78.02% [0.715, 0.840]` | `28.44%` |
 
+### 4.4. Kiểm định hành vi mô hình khóa: Phản thực Metadata, Thiếu Metadata & OOD (`t04g`, `t04h`)
+* **Phản thực Metadata trên toàn bộ `2,575` ảnh `Test` (TTA-4 chính xác):**
+  * Đổi vị trí thành **`palms/soles`** (giữ nguyên ảnh) làm `P(MEL)` tăng trung bình **`+5.84` điểm `%`**, đổi nhãn **`11.50%`** ảnh và đổi quyết định chuyển khám `P1` trên **`4.78%`** ảnh — lượng hóa trực tiếp độ nhạy với tương quan vị trí từ nguồn `BCN`.
+  * Đổi tuổi **`25` vs `75`** tạo chênh lệch `P(Mal)` tới **`11.73` điểm `%`** (`-7.05%` vs `+4.68%`, lật chuyển khám `8.39% – 10.10%`).
+  * Đổi giới tính (`female`/`male`) gần như không gây lệch (`FlipRef <= 0.82%`).
+* **Stress Test thiếu hoàn toàn Metadata (`All_Unknown`):** `Mal AUC` giữ vững ở **`0.8929`** (chỉ giảm `0.0083`), nhưng `Sensitivity` ở ngưỡng cố định `P1` giảm từ `88.95%` xuống **`84.36%`** (`BalAcc` giảm còn `43.60%`) do nhánh `D1` chưa huấn luyện với *Modality Dropout*.
+* **Kiểm định định lượng bộ phát hiện OOD (`MobileNetV3-Small` 64 prototype):** Trên `2,448` ảnh soi da `Val` vs `120` ảnh ngoài miền (7 nhóm đồ họa/tài liệu/nhiễu), đạt **`AUROC = 0.9999`**; tại ngưỡng khóa `p1% = 0.7845`, chặn đúng **`100.00%`** OOD với tỷ lệ từ chối nhầm ảnh soi da hợp lệ **`1.02%`** *(chưa kiểm định trên ảnh da chụp bằng điện thoại thông thường)*.
+
 ---
 
 ## 5. Giới hạn, Rủi ro & Phân tích lỗi (Limitations & Ethical Considerations)
