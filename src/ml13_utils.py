@@ -119,22 +119,29 @@ def find_triage_threshold(
     p_mal: np.ndarray,
     target_sensitivity: float = 0.90,
 ) -> dict[str, float]:
-    """Find highest threshold t* on validation achieving Sensitivity >= target_sensitivity."""
+    """Find exact highest threshold t* over all unique predicted probabilities on
+    validation that maximizes Specificity subject to Sensitivity >= target_sensitivity.
+    """
     pos_mask = y_mal_true == 1
     neg_mask = y_mal_true == 0
+    if not np.any(pos_mask) or not np.any(neg_mask):
+        return {"threshold": 0.5, "sensitivity": 0.0, "specificity": 0.0}
+
+    candidates = np.unique(p_mal)
     best_t = 0.0
-    best_spec = 0.0
+    best_spec = -1.0
     best_sens = 1.0
-    for t in np.linspace(0.01, 0.99, 199):
+    for t in candidates:
         pred = p_mal >= t
-        sens = float(np.mean(pred[pos_mask])) if np.any(pos_mask) else 0.0
-        spec = float(np.mean(~pred[neg_mask])) if np.any(neg_mask) else 0.0
-        if sens >= target_sensitivity and (spec > best_spec or (spec == best_spec and t > best_t)):
-            best_t = float(t)
-            best_spec = spec
-            best_sens = sens
+        sens = float(np.mean(pred[pos_mask]))
+        if sens >= target_sensitivity:
+            spec = float(np.mean(~pred[neg_mask]))
+            if spec > best_spec or (spec == best_spec and t > best_t):
+                best_t = float(t)
+                best_spec = spec
+                best_sens = sens
     return {
-        "threshold": round(best_t, 4),
+        "threshold": round(best_t, 5),
         "sensitivity": round(best_sens, 4),
         "specificity": round(best_spec, 4),
     }

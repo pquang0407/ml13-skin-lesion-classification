@@ -48,15 +48,15 @@ Toàn bộ phân tích tương quan nhãn và đặc trưng được thực hi�
 | `B1_Majority_NV` (lớp đa số) | `0.5245` | `0.1250` | `0.0860` | `0.5000` | `0.5000` | `0.0000` |
 | `B2a_Meta_LogReg_Bal` (chỉ bệnh án) | `0.3223` | `0.3099` | `0.1895` | `0.7522` | `0.8041` | `0.4302` |
 | `B2b_Meta_HistGB_Bal` (chỉ bệnh án) | `0.3284` | `0.2900` | `0.2028` | `0.7283` | `0.7790` | `0.4445` |
-| `B3a_ImgEmb_LogReg_UnW (C=0.1)` | `0.6675` | `0.4043` | `0.4385` | `0.8743` | `0.8536` | `0.5910` |
-| `B3b_ImgEmb_LogReg_Bal (C=0.005)` | `0.5539` | `0.5234` | `0.3992` | `0.8603` | `0.8390` | `0.5125` |
-| **`B4_Fusion_Img+Meta (C=0.005)`** | `0.5899` | **`0.5295`** | **`0.4166`** | **`0.8764`** | **`0.8696`** | **`0.6197`** |
+| `B3a_ImgEmb_LogReg_UnW (C=0.005)` | `0.6732` | `0.3563` | `0.3874` | `0.8769` | `0.8588` | `0.6035` |
+| `B3b_ImgEmb_LogReg_Bal (C=0.005)` | `0.5539` | `0.5234` | `0.3992` | `0.8603` | `0.8390` | `0.5131` |
+| **`B4_Fusion_Img+Meta (C=0.005)`** | `0.5899` | **`0.5295`** | **`0.4166`** | **`0.8764`** | **`0.8696`** | **`0.6241`** |
 
 * **Phát hiện nổi bật Mốc 3:**
-  * Dùng `class_weight="balanced"` nâng **`Balanced Accuracy` thêm `+11.91%`** (`40.43% -> 52.34%`) nhờ cứu Recall các lớp hiếm/ác tính (`DF +48.39%`, `SCC +40.32%`, `AK +21.06%`).
-  * Ghép **Ảnh + Siêu dữ liệu (`B4`)** đẩy **`Mal AUC = 0.8696`** (`+3.06%`) và **`Spec @ 90% Sens = 61.97%`** (`+10.72%` so với chỉ dùng ảnh).
-  * Thử nghiệm **Cắt sát mặt nạ (`pad=12%`)** làm giảm `BalAcc` (`43.78%` vs `48.16%` ảnh đầy đủ) do mất ngữ cảnh da lành xung quanh -> giữ ảnh đầy đủ + `RandomResizedCrop(0.8–1.0)` cho `notebooks/03_cnn_finetuning.ipynb` (GPU T4).
-  * Chênh lệch theo nguồn ảnh (`B4`): `HAM` đạt `BalAcc = 54.76%` (`Mal AUC = 0.8827`) trong khi `BCN` chỉ đạt `41.90%` (`Mal AUC = 0.8365`).
+  * **Đối chứng công bằng cùng `C = 0.005`:** `class_weight="balanced"` nâng đồng thời **`Balanced Accuracy` thêm `+16.71%`** (`35.63% -> 52.34%`) và **`Macro-F1` thêm `+1.18%`** (`38.74% -> 39.92%`).
+  * **Multimodal Fusion (`B4`):** đẩy `Mal AUC = 0.8696` (`+3.06%`) và **`Spec @ 90% Sens = 62.41%`** (`+11.10%` so với chỉ dùng ảnh); tại ngưỡng chính xác `t* = 0.29882`, chuyển khám `1,363 / 2,448` ảnh (`55.68%`, bỏ sót `84` ca, trong đó riêng `MEL` chiếm `47/84 = 56.0%` với `Sens_MEL = 87.82%`). Nếu siết xuống `t = 0.26333`, bảo vệ được **`Sens_MEL = 90.16%`** (`Spec = 57.98%`).
+  * **Thí nghiệm minh họa Data Leakage (5-fold trên `Train`):** Chia ngẫu nhiên theo ảnh gây trùng **`1,835.4` `lesion_id`/fold** và thổi phồng giả tạo **`Balanced Accuracy` thêm `+5.83%`** (`54.21%` vs `48.38%` khi chia theo `lesion_id`).
+  * **Chênh lệch theo nguồn ảnh tại `t* = 0.29882` (`B4`):** `BCN` (`Sens = 93.33%`, `Spec = 42.83%`, chuyển khám `75.11%`) vs `HAM` (`Sens = 83.89%`, `Spec = 76.37%`, chuyển khám `36.16%`).
 
 ---
 
@@ -95,7 +95,10 @@ ml13-skin-lesion-classification/
 │   └── 03_cnn_finetuning.ipynb                # [Mốc 3] Fine-tune 2 giai đoạn EfficientNet-B0 & ResNet-50 (GPU T4)
 ├── src/
 │   ├── __init__.py
-│   └── ml13_utils.py                          # Tiền xử lý siêu dữ liệu, mask-crop & đánh giá chuẩn ML13
+│   ├── ml13_utils.py                          # Tiền xử lý siêu dữ liệu, mask-crop & tìm ngưỡng chính xác
+│   └── extract_embeddings.py                  # Script tái lập cache embedding MobileNetV3-Small từ GitHub
+├── tests/
+│   └── test_ml13_pipeline.py                  # Unit tests kiểm chứng tiền xử lý, ngưỡng chính xác & mask-crop
 ├── models/                                    # [Mốc 3-4] Liên kết/checkpoint mô hình đã huấn luyện
 ├── app/                                       # [Mốc 4] Ứng dụng demo Streamlit/Gradio
 └── reports/

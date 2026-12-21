@@ -1,0 +1,3 @@
+Cach_chia_5Fold_Train,Overlap_lesion_id_TB,BalAcc_Mean,BalAcc_Std,MacroF1_Mean
+Random_5Fold (CO RO RI),1835.4,0.5421,0.0078,0.407
+Group_5Fold_lesion_id (KHONG RO RI),0.0,0.4838,0.0137,0.371
