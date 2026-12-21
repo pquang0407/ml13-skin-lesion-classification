@@ -22,7 +22,7 @@ import pandas as pd
 import streamlit as st
 import torch
 from PIL import Image
-from torchvision import models, transforms
+from torchvision import models
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -36,6 +36,35 @@ TAB_DIR = ROOT / "reports" / "tables"
 FIG_DIR = ROOT / "reports" / "figures"
 MODEL_CARD_PATH = ROOT / "reports" / "MODEL_CARD.md"
 
+IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+
+
+def _np_to_tensor(arr: np.ndarray) -> torch.Tensor:
+    """Bridge NumPy -> PyTorch safely even when PyTorch is built against NumPy 1.x on NumPy 2.x."""
+    arr32 = np.ascontiguousarray(arr, dtype=np.float32)
+    try:
+        return torch.from_numpy(arr32)
+    except RuntimeError:
+        return torch.tensor(arr32.tolist(), dtype=torch.float32)
+
+
+def _tensor_to_np(t: torch.Tensor) -> np.ndarray:
+    t_cpu = t.detach().cpu()
+    try:
+        return t_cpu.numpy()
+    except RuntimeError:
+        return np.asarray(t_cpu.tolist(), dtype=np.float32)
+
+
+def preprocess_rgb_to_tensor(rgb: np.ndarray) -> torch.Tensor:
+    """Exact Resize(224,224) + ImageNet normalization without torchvision ToTensor NumPy bridge."""
+    pil_224 = Image.fromarray(rgb).resize((224, 224), Image.BILINEAR)
+    arr = np.asarray(pil_224, dtype=np.float32) / 255.0
+    arr = (arr - IMAGENET_MEAN) / IMAGENET_STD
+    chw = np.transpose(arr, (2, 0, 1))  # (3, 224, 224)
+    return _np_to_tensor(chw).unsqueeze(0)
+
 CLASS_VN = {
     "AK": "Dày sừng quang hóa (Tiền ung thư — Chuyển khám)",
     "BCC": "Ung thư tế bào đáy (Ác tính — Chuyển khám)",
@@ -46,13 +75,6 @@ CLASS_VN = {
     "SCC": "Ung thư tế bào vảy (Ác tính — Chuyển khám)",
     "VASC": "Tổn thương mạch máu (Lành tính)",
 }
-
-VAL_TF = transforms.Compose([
-    transforms.ToPILImage(),
-    transforms.Resize((224, 224)),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
-])
 
 st.set_page_config(page_title="ML13 — Skin Lesion Triage Demo", layout="wide")
 
@@ -100,7 +122,7 @@ def compute_ood_score(x_img: torch.Tensor, ood_bundle: dict | None) -> tuple[flo
     if ood_bundle is None:
         return None, "unknown"
     with torch.no_grad():
-        emb = ood_bundle["net"](x_img).numpy()[0]
+        emb = _tensor_to_np(ood_bundle["net"](x_img))[0]
     emb_n = emb / (np.linalg.norm(emb) + 1e-12)
     sim = float((emb_n @ ood_bundle["prototypes"].T).max())
     if sim < ood_bundle["val_p01"]:
@@ -113,8 +135,8 @@ def compute_ood_score(x_img: torch.Tensor, ood_bundle: dict | None) -> tuple[flo
 def predict_single(rgb: np.ndarray, age: float | None, sex: str, site: str, policy_key: str):
     """Run locked E2 Ensemble with mandatory TTA-4 (matching locked T* & thresholds)."""
     cfg, meta_enc, nets, ood_bundle = load_locked_system()
-    x_meta = torch.from_numpy(meta_enc.transform_single(age, sex, site)).unsqueeze(0)
-    x_img = VAL_TF(rgb).unsqueeze(0)
+    x_meta = _np_to_tensor(meta_enc.transform_single(age, sex, site)).unsqueeze(0)
+    x_img = preprocess_rgb_to_tensor(rgb)
 
     ood_sim, ood_status = compute_ood_score(x_img, ood_bundle)
 
@@ -124,7 +146,7 @@ def predict_single(rgb: np.ndarray, age: float | None, sex: str, site: str, poli
             l1 = net(torch.flip(x_img, dims=[3]), xm)
             l2 = net(torch.flip(x_img, dims=[2]), xm)
             l3 = net(torch.flip(x_img, dims=[2, 3]), xm)
-            return (0.25 * (l0 + l1 + l2 + l3)).numpy()
+            return _tensor_to_np(0.25 * (l0 + l1 + l2 + l3))
 
     w = cfg["ensemble_weights"]
     logits = (

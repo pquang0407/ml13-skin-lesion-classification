@@ -219,7 +219,10 @@ class ResNetGradCAM:
 
         weights = self.gradients.mean(dim=(2, 3), keepdim=True)  # (1, C, 1, 1)
         cam = torch.relu((weights * self.activations).sum(dim=1, keepdim=False))[0]  # (H, W)
-        cam_np = cam.cpu().numpy()
+        try:
+            cam_np = cam.detach().cpu().numpy()
+        except RuntimeError:
+            cam_np = np.asarray(cam.detach().cpu().tolist(), dtype=np.float32)
         if cam_np.max() > 0:
             cam_np = cam_np / cam_np.max()
         cam_resized = cv2.resize(cam_np, (224, 224), interpolation=cv2.INTER_LINEAR)
