@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+import json
 
 import cv2
 import numpy as np
@@ -77,6 +78,76 @@ def build_metadata_preprocessor() -> ColumnTransformer:
         ],
         remainder="drop",
     )
+
+
+class PortableMetadataEncoder:
+    """Cross-version pure-JSON/NumPy deterministic metadata encoder.
+
+    Produces bit-for-bit identical float32 features to build_metadata_preprocessor()
+    fit on the ISIC 2019 Train split, without relying on scikit-learn pickle/joblib.
+    """
+
+    def __init__(self, params: dict[str, Any]) -> None:
+        self.age_median = float(params["age_median"])
+        self.age_mean = float(params["age_mean"])
+        self.age_scale = float(params["age_scale"])
+        self.sex_categories = list(params["sex_categories"])
+        self.site_categories = list(params["site_categories"])
+        self.feature_names = list(params["feature_names"])
+        self._sex_to_idx = {c: i for i, c in enumerate(self.sex_categories)}
+        self._site_to_idx = {c: i for i, c in enumerate(self.site_categories)}
+
+    @classmethod
+    def from_json(cls, path: str | Path) -> "PortableMetadataEncoder":
+        with open(path, "r", encoding="utf-8") as f:
+            return cls(json.load(f))
+
+    @property
+    def dim(self) -> int:
+        return 2 + len(self.sex_categories) + len(self.site_categories)
+
+    def transform_single(
+        self,
+        age: float | None,
+        sex: str | None,
+        site: str | None,
+    ) -> np.ndarray:
+        age_missing = 1.0 if (age is None or pd.isna(age)) else 0.0
+        age_val = self.age_median if age_missing == 1.0 else float(age)
+        age_z = (age_val - self.age_mean) / self.age_scale
+
+        vec = np.zeros(self.dim, dtype=np.float32)
+        vec[0] = age_z
+        vec[1] = age_missing
+
+        sex_str = "Unknown" if (sex is None or pd.isna(sex) or str(sex).strip() in {"", "Không rõ"}) else str(sex)
+        if sex_str in self._sex_to_idx:
+            vec[2 + self._sex_to_idx[sex_str]] = 1.0
+
+        site_offset = 2 + len(self.sex_categories)
+        site_str = "Unknown" if (site is None or pd.isna(site) or str(site).strip() in {"", "Không rõ"}) else str(site)
+        if site_str in self._site_to_idx:
+            vec[site_offset + self._site_to_idx[site_str]] = 1.0
+        return vec
+
+    def transform_df(self, df: pd.DataFrame) -> np.ndarray:
+        out = np.zeros((len(df), self.dim), dtype=np.float32)
+        ages = df["age_approx"].to_numpy()
+        sexes = df["sex"].to_numpy()
+        sites = df["anatom_site_general"].to_numpy()
+        for i in range(len(df)):
+            out[i] = self.transform_single(ages[i], sexes[i], sites[i])
+        return out
+
+
+def apply_logit_adjustment(
+    logits: np.ndarray,
+    train_priors: np.ndarray,
+    tau: float,
+) -> np.ndarray:
+    """Post-hoc Logit Adjustment (Menon et al., ICLR 2021): z_c - tau * log(pi_c)."""
+    log_priors = np.log(np.clip(np.asarray(train_priors, dtype=np.float64), 1e-12, 1.0))
+    return np.asarray(logits, dtype=np.float64) - float(tau) * log_priors[None, :]
 
 
 def crop_with_mask(

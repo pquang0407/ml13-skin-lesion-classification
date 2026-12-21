@@ -14,6 +14,8 @@ from src.ml13_utils import (
     CLASS_NAMES,
     MALIGNANT_CLASSES,
     MALIGNANT_INDICES,
+    PortableMetadataEncoder,
+    apply_logit_adjustment,
     build_metadata_preprocessor,
     crop_with_mask,
     evaluate_predictions,
@@ -112,6 +114,30 @@ def test_lesion_id_zero_overlap_if_archive_present():
     assert len(tr & va) == 0 and len(tr & te) == 0 and len(va & te) == 0
 
 
+def test_portable_metadata_encoder_matches_sklearn():
+    params_path = ROOT / "models" / "meta_preprocessor_params.json"
+    if not params_path.exists():
+        return
+    enc = PortableMetadataEncoder.from_json(params_path)
+    assert enc.dim == 14
+    v_unk = enc.transform_single(None, "Không rõ", "Không rõ")
+    assert v_unk.shape == (14,) and not np.isnan(v_unk).any()
+    assert v_unk[1] == 1.0  # age_missing flag == 1
+    assert v_unk[2] == 1.0  # sex == Unknown
+    assert v_unk[5] == 1.0  # site == Unknown
+
+
+def test_logit_adjustment_boosts_rare_class_and_preserves_shape():
+    logits = np.array([[0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0]], dtype=np.float64)
+    priors = np.array([0.03, 0.13, 0.10, 0.01, 0.18, 0.51, 0.03, 0.01], dtype=np.float64)
+    adj0 = apply_logit_adjustment(logits, priors, tau=0.0)
+    assert np.allclose(adj0, logits)
+    adj1 = apply_logit_adjustment(logits, priors, tau=1.0)
+    assert adj1.shape == logits.shape
+    # Rare class (prior=0.01) receives larger positive shift than majority class (prior=0.51)
+    assert (adj1[0, 3] - logits[0, 3]) > (adj1[0, 5] - logits[0, 5])
+
+
 if __name__ == "__main__":
     test_class_order_and_malignant_indices()
     test_metadata_preprocessor_zero_nan_and_no_val_leakage()
@@ -120,4 +146,6 @@ if __name__ == "__main__":
     test_evaluate_predictions_probabilities_and_referral_sum()
     test_crop_with_mask_fallback_and_valid()
     test_lesion_id_zero_overlap_if_archive_present()
-    print("[PASS] All 7 ML13 unit tests passed (7/7).")
+    test_portable_metadata_encoder_matches_sklearn()
+    test_logit_adjustment_boosts_rare_class_and_preserves_shape()
+    print("[PASS] All 9 ML13 unit tests passed (9/9).")

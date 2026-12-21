@@ -27,8 +27,10 @@ models/*.ckpt
 models/*.h5
 models/*.onnx
 models/*.npz
+!models/ood_mobilenetv3_reference.npz
 models/*.npy
 *.safetensors
+PROGRESS.md
 
 # OS / IDE
 .DS_Store

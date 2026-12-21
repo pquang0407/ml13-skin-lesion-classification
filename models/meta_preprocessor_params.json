@@ -1,0 +1,37 @@
+{
+  "age_median": 55.0,
+  "age_mean": 53.98709868032302,
+  "age_scale": 17.96004612570402,
+  "sex_categories": [
+    "Unknown",
+    "female",
+    "male"
+  ],
+  "site_categories": [
+    "Unknown",
+    "anterior torso",
+    "head/neck",
+    "lateral torso",
+    "lower extremity",
+    "oral/genital",
+    "palms/soles",
+    "posterior torso",
+    "upper extremity"
+  ],
+  "feature_names": [
+    "num__age_approx",
+    "flag__age_missing",
+    "cat__sex_Unknown",
+    "cat__sex_female",
+    "cat__sex_male",
+    "cat__anatom_site_general_Unknown",
+    "cat__anatom_site_general_anterior torso",
+    "cat__anatom_site_general_head/neck",
+    "cat__anatom_site_general_lateral torso",
+    "cat__anatom_site_general_lower extremity",
+    "cat__anatom_site_general_oral/genital",
+    "cat__anatom_site_general_palms/soles",
+    "cat__anatom_site_general_posterior torso",
+    "cat__anatom_site_general_upper extremity"
+  ]
+}

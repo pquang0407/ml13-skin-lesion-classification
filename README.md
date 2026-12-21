@@ -82,15 +82,18 @@ Khóa mô hình **`E2 = 0.15 A1 + 0.35 B1 + 0.50 D1`** (`Val BalAcc = 59.36%`, `
 | **Accuracy (8 lớp)** | `72.00%` | `[69.05%, 74.73%]` |
 | **Balanced Accuracy (8 lớp)** | `50.04%` | `[44.14%, 57.29%]` |
 | **Macro-F1 (8 lớp)** | `51.03%` | `[44.91%, 56.83%]` |
+| **Macro ROC-AUC (8 lớp OvR)** | **`0.9244`** | *(`VASC=0.9581`, `DF=0.9531`, `BCC=0.9498`)* |
 | **Malignant ROC-AUC** | **`0.9012`** | **`[0.8793, 0.9210]`** |
 | **Sensitivity chuyển khám gộp (`P1`)** | `88.95%` | `[85.83%, 91.87%]` |
 | **Sensitivity riêng `MEL` (`P1`)** | `81.63%` | `[75.18%, 87.05%]` |
 | **Specificity (`P1`)** | `70.79%` | `[67.31%, 74.33%]` |
 | **Tỷ lệ chuyển khám (`P1`)** | `51.46%` (`1,325 / 2,575`) | `[48.05%, 54.59%]` |
 
-* **Phát hiện XAI & Phân tích 30 ca sai (Grad-CAM `ResNet-50 layer4` + `AttentionInsideMask`):**
-  * `AttentionInsideMask` trên `30` ca đúng là `0.4237` vs `30` ca sai là `0.4069`; trong nhóm sai, **`BCN` (`0.3518`) thấp hơn hẳn `HAM` (`0.4458`)** và nhóm **`BCN_Artifact_err`** (góc đen TB `30.1%`) tụt xuống chỉ còn **`0.147` (`14.7%`)** — chứng minh định lượng tác động của artifact góc đen phát hiện từ EDA Mốc 2.
-  * Xem đầy đủ bảng 4 chính sách `P1..P4`, Domain Shift theo nguồn và giới hạn lâm sàng tại [reports/MODEL_CARD.md](reports/MODEL_CARD.md).
+* **Phát hiện XAI, phân rã 71% & Hậu kiểm Logit Adjustment:**
+  * **ROC-AUC 8 lớp & phân rã mức giảm:** `Macro ROC-AUC = 0.9244`, nhưng riêng 2 lớp hiếm **`VASC` (`12` cụm tổn thương test, AUC `0.9581`)** và **`DF` (`13` cụm, AUC `0.9531`)** chiếm **`71.0%`** mức giảm `Balanced Accuracy` từ `Val` (`59.36%`) xuống `Test` (`50.04%`).
+  * **Hậu kiểm Logit Adjustment (`t04f_logit_adjustment_ablation.csv`, chọn $\tau$ duy nhất trên `Val`, giữ nguyên `v1` chính thức):** $\tau = 0.76$ nâng `Val BalAcc` lên **`65.05%`** và `Test BalAcc` lên **`53.32%`** (`+3.28` điểm `%`); $\tau = 0.30$ đạt `Test BalAcc = 52.65%` trong khi giữ nguyên `Macro-F1 = 50.80%` và không đổi `Mal AUC = 0.9012`.
+  * **Grad-CAM (nhánh `D1` chiếm 50% trọng số `E2`) & `AttentionInsideMask`:** `30` ca đúng đạt `0.4237` vs `30` ca sai `0.4069`; trong nhóm sai, **`BCN` (`0.3518`) thấp hơn hẳn `HAM` (`0.4458`)** và `BCN_Artifact_err` (góc đen TB `30.1%`) tụt xuống **`0.147` (`14.7%`)**.
+  * Xem đầy đủ bảng 4 chính sách `P1..P4`, ROC-AUC 8 lớp, Domain Shift theo nguồn và giới hạn lâm sàng tại [reports/MODEL_CARD.md](reports/MODEL_CARD.md).
 
 ---
 
@@ -130,16 +133,18 @@ ml13-skin-lesion-classification/
 │   └── 04_calibration_test_and_xai.ipynb      # [Mốc 4] Temperature Scaling, Test 1 lần + Bootstrap 2000x & Grad-CAM
 ├── src/
 │   ├── __init__.py
-│   ├── ml13_utils.py                          # Tiền xử lý siêu dữ liệu, mask-crop & tìm ngưỡng chính xác
+│   ├── ml13_utils.py                          # PortableMetadataEncoder (JSON/NumPy), mask-crop, Logit Adj & ngưỡng
 │   ├── cnn_models.py                          # MultimodalSkinNet, Temperature Scaling, Bootstrap CI & Grad-CAM
-│   └── extract_embeddings.py                  # Script tái lập cache embedding MobileNetV3-Small từ GitHub
+│   ├── extract_embeddings.py                  # Script tái lập cache embedding MobileNetV3-Small
+│   └── run_test_inference.py                  # Script tái lập test_logits_A1_B1_D1_tta4.npz từ 3 checkpoint khóa
 ├── tests/
-│   └── test_ml13_pipeline.py                  # 7 Unit tests kiểm chứng toàn bộ pipeline
+│   └── test_ml13_pipeline.py                  # 9 Unit tests kiểm chứng toàn bộ pipeline & portable encoder
 ├── models/
-│   ├── meta_preprocessor.joblib               # Bộ tiền xử lý siêu dữ liệu đã fit trên Train
+│   ├── meta_preprocessor_params.json          # Bộ mã hóa siêu dữ liệu thuần JSON/NumPy (không lỗi lệch sklearn)
+│   ├── ood_mobilenetv3_reference.npz          # 64 prototype MobileNetV3-Small phát hiện ảnh ngoài miền (OOD)
 │   └── locked_deployment_config.json          # Cấu hình khóa E2 (trọng số, T* = 1.0927, 4 ngưỡng P1..P4)
 ├── app/
-│   └── app.py                                 # [Mốc 4] Ứng dụng Demo Streamlit 4 trang (Triage + Grad-CAM + Model Card)
+│   └── app.py                                 # [Mốc 4] Ứng dụng Demo Streamlit 4 trang (Triage + OOD + Grad-CAM + Model Card)
 └── reports/
     ├── De_xuat_Du_an_Tuan1_ML13.docx          # [Mốc 1] Đề xuất dự án ML13 (2–3 trang)
     ├── MODEL_CARD.md                          # [Mốc 4] Model Card lâm sàng & giới hạn sử dụng
@@ -164,7 +169,7 @@ python data/download_data.py --out_dir ../archive
 # 4. Kiểm chứng tự động số lượng ảnh (25,331) và 0% rò rỉ lesion_id
 python data/verify_dataset.py --data_dir "../archive"
 
-# 5. Chạy bộ 7 Unit Tests (kiểm tra tiền xử lý, ngưỡng chính xác, mask-crop, 0 overlap)
+# 5. Chạy bộ 9 Unit Tests (kiểm tra tiền xử lý, portable JSON encoder, ngưỡng chính xác, Logit Adj, 0 overlap)
 python tests/test_ml13_pipeline.py
 
 # 6. Chạy tuần tự Notebook Mốc 2 (EDA) & Mốc 3 (Baselines + Leakage 5-fold, tự tạo cache embedding nếu chưa có)
@@ -173,10 +178,13 @@ python -m nbconvert --to notebook --execute --inplace notebooks/02_baselines_and
 
 # 7. Chạy Notebook 03 (7 cấu hình CNN + Multimodal Fusion + TTA-4 + Ensemble) trên Google Colab Pro (GPU A100/L4)
 #    -> Mở notebooks/03_cnn_finetuning.ipynb trên Colab, chọn GPU A100 (~12-18 phút) hoặc L4 (~25 phút) và bấm Run All.
-# 8. Chạy Notebook Mốc 4 (Calibration, Test 1 lần + Bootstrap 2,000x & Grad-CAM 30 ca sai)
+#    -> Hoặc tải sẵn 3 checkpoint khóa (best_A1/B1/D1*.pt) vào models/ rồi chạy tái lập logits Test:
+python src/run_test_inference.py --archive_dir ../archive --models_dir models
+
+# 8. Chạy Notebook Mốc 4 (Calibration, Test 1 lần + Bootstrap 2,000x, ROC-AUC 8 lớp, Logit Adj & Grad-CAM)
 python -m nbconvert --to notebook --execute --inplace notebooks/04_calibration_test_and_xai.ipynb
 
-# 9. Khởi chạy ứng dụng Demo Streamlit 4 trang
+# 9. Khởi chạy ứng dụng Demo Streamlit 4 trang (OOD + TTA-4 khóa + Grad-CAM)
 streamlit run app/app.py
 ```
 

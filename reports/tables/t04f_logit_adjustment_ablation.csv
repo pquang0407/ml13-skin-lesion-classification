@@ -1,0 +1,4 @@
+Cau_hinh,tau,Val_BalAcc,Val_MacroF1,Test_BalAcc,Test_MacroF1,Test_MalAUC
+v1_Locked_Argmax (Chinh thuc),0.0,0.5936,0.6122,0.5004,0.5103,0.9012
+v2a_LogitAdj_Balanced (tau chon tren Val),0.3,0.6346,0.6108,0.5265,0.508,0.9012
+v2b_LogitAdj_MaxValBalAcc (tau=0.76 chon tren Val),0.76,0.6505,0.5548,0.5332,0.4599,0.9012

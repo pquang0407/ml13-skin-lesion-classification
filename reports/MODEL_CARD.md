@@ -37,11 +37,34 @@
 | **Accuracy (8 lớp)** | `72.00%` | `[69.05%, 74.73%]` |
 | **Balanced Accuracy (8 lớp)** | `50.04%` | `[44.14%, 57.29%]` |
 | **Macro-F1 (8 lớp)** | `51.03%` | `[44.91%, 56.83%]` |
+| **Macro ROC-AUC (8 lớp OvR)** | **`0.9244`** | — *(xem bảng 4.1b)* |
 | **Malignant ROC-AUC** | **`0.9012`** | **`[0.8793, 0.9210]`** |
 | **Sensitivity chuyển khám gộp (`P1`)** | `88.95%` | `[85.83%, 91.87%]` |
 | **Sensitivity riêng `MEL` (`P1`)** | `81.63%` | `[75.18%, 87.05%]` |
 | **Specificity (`P1`)** | `70.79%` | `[67.31%, 74.33%]` |
 | **Tỷ lệ chuyển khám (`P1`)** | `51.46%` (`1,325 / 2,575`) | `[48.05%, 54.59%]` |
+
+### 4.1b. ROC-AUC One-vs-Rest, Recall & Số cụm `lesion_id` từng lớp trên `Test` (`t04e_test_per_class_auc.csv`)
+| Lớp | Số ảnh `Test` | Số cụm `lesion_id`* | `Val Recall` | `Test Recall` | Đóng góp mức giảm `BalAcc` | `Test F1` | **`Test ROC-AUC (OvR)`** |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`AK`** | `85` | `29` | `33.33%` | `27.06%` | `-0.78` điểm `%` | `0.2771` | **`0.9152`** |
+| **`BCC`** | `393` | `145` | `74.63%` | `72.01%` | `-0.33` điểm `%` | `0.6953` | **`0.9498`** |
+| **`BKL`** | `261` | `153` | `49.60%` | `43.30%` | `-0.79` điểm `%` | `0.4641` | **`0.8675`** |
+| **`DF`** | `22` | `13` | `45.16%` | `31.82%` | `-1.67` điểm `%` | `0.3415` | **`0.9531`** |
+| **`MEL`** | `441` | `159` | `58.81%` | `61.00%` | `+0.27` điểm `%` | `0.6086` | **`0.8773`** |
+| **`NV`** | `1,307` | `867` | `88.55%` | `86.69%` | `-0.23` điểm `%` | `0.8636` | **`0.9398`** |
+| **`SCC`** | `40` | `16` | `46.77%` | `40.00%` | `-0.85` điểm `%` | `0.3441` | **`0.9345`** |
+| **`VASC`** | `26` | `12` | `78.05%` | `38.46%` | **`-4.95` điểm `%`** | `0.4878` | **`0.9581`** |
+| **Trung bình (`Macro`)** | `2,575` | — | `59.36%` | `50.04%` | **`-9.32` điểm `%`** | `0.5103` | **`0.9244`** |
+
+*\*Ảnh thiếu `lesion_id` (`No_ID`) được tính mỗi ảnh là một cụm độc lập. Riêng `VASC` (`12` cụm) và `DF` (`13` cụm) chiếm **`71.0%`** tổng mức giảm `Balanced Accuracy` từ `Val` sang `Test`.*
+
+### 4.1c. Thực nghiệm hậu kiểm Logit Adjustment (Menon et al., ICLR 2021 — chọn $\tau$ duy nhất trên `Val`)
+| Cấu hình giải mã 8 lớp | $\tau$ (chọn trên `Val`) | `Val BalAcc` | `Val Macro-F1` | `Test BalAcc` | `Test Macro-F1` | `Test Mal AUC` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`v1_Locked_Argmax` (Chính thức)** | `0.00` | `59.36%` | `61.22%` | `50.04%` | `51.03%` | `0.9012` |
+| `v2a_LogitAdj_Balanced` (Hậu kiểm) | `0.30` | `63.46%` | `61.08%` | **`52.65%`** | `50.80%` | `0.9012` |
+| `v2b_LogitAdj_MaxValBalAcc` (Hậu kiểm) | `0.76` | **`65.05%`** | `55.48%` | **`53.32%`** | `45.99%` | `0.9012` |
 
 ### 4.2. So sánh 4 chính sách ngưỡng chuyển khám đã khóa trên `Val` áp dụng lên `Test`
 | Chính sách | Điều kiện thiết kế trên `Val` | Ngưỡng `t*` | `Test Sens gộp` | `Test Sens MEL` | `Test Spec` | Tỷ lệ chuyển khám | Bỏ sót tổng / `MEL` |
@@ -64,5 +87,5 @@
 ## 5. Giới hạn, Rủi ro & Phân tích lỗi (Limitations & Ethical Considerations)
 1. **Chênh lệch nhân khẩu học & màu da:** Dữ liệu ISIC 2019 chủ yếu thu thập tại châu Âu, Úc và Bắc Mỹ (nhóm da sáng Fitzpatrick I–III); **chưa được kiểm định trên làn da châu Á hoặc da sẫm màu**.
 2. **Độ bất định ở các lớp hiếm:** `DF` (`22` ảnh test, Recall `31.82%`), `VASC` (`26` ảnh test, Recall `38.46%`) và `AK` (`85` ảnh test, Recall `27.06%`) có cỡ mẫu nhỏ và độ biến động cao giữa `Val` và `Test`.
-3. **Domain Shift & Artifact góc đen (`BCN`):** Phân tích Grad-CAM định lượng cho thấy trên `4` ca lỗi artifact `BCN` (góc đen TB `30.1%`), tỷ lệ chú ý nằm trong mặt nạ tổn thương (`AttentionInsideMask`) tụt xuống chỉ còn **`14.7%`** (so với `44.6%` trên `HAM` và `42.4%` trên nhóm dự đoán đúng).
+3. **Domain Shift & Artifact góc đen (`BCN`):** Phân tích Grad-CAM định lượng trên nhánh `D1` (50% trọng số `E2`) cho thấy `AttentionLift` (`AttentionInsideMask / MaskRatio`) trên `30` ca đúng đạt **`2.519x`** so với **`1.609x`** trên `30` ca sai; riêng `4` ca lỗi artifact `BCN` (góc đen TB `30.1%`), tỷ lệ chú ý nằm trong mặt nạ (`AttentionInsideMask`) tụt xuống chỉ còn **`14.7%`** (so với `44.6%` trên `HAM` và `42.4%` trên nhóm dự đoán đúng).
 4. **Rủi ro bỏ sót `MEL -> NV`:** Các ca Melanoma giai đoạn sớm có hình thái giống nốt ruồi lành tính (`NV`) là nguyên nhân bỏ sót nghiêm trọng nhất (`0/8` ca trong nhóm mẫu phân tích được chuyển khám ở `P1`). Cần cân nhắc chính sách `P2`/`P3` trong môi trường sàng lọc ưu tiên an toàn.
