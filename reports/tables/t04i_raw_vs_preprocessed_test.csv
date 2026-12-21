@@ -1,0 +1,3 @@
+Dau_vao,n_Images,n_Lesion_Clusters,BalAcc,Macro_F1,Mal_AUC,Sens_P1,Sens_MEL_P1,Spec_P1,ECE,NLL,OOD_Reject_p01_pct,OOD_Warn_p05_pct
+Preprocessed_224 (Kaggle),280,275,0.5286,0.5679,0.8997,0.8814,0.8571,0.7654,0.0821,0.9778,2.5,5.0
+Raw_Original_ISIC (Chua tien xu ly),280,275,0.3097,0.3288,0.8842,0.5339,0.5,0.9321,0.2941,1.9309,57.86,85.36

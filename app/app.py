@@ -265,13 +265,14 @@ elif page == "3. Hiệu năng Test & Calibration":
         ("Đánh giá Domain Shift theo Nguồn ảnh trên Test", "t04c_test_domain_shift.csv"),
         ("Thực nghiệm hậu kiểm Logit Adjustment (chọn tau trên Val)", "t04f_logit_adjustment_ablation.csv"),
         ("Phản thực Metadata & Độ bền khi thiếu Metadata (2,575 ảnh Test)", "t04g_counterfactual_metadata_test.csv"),
-        ("Kiểm định định lượng bộ phát hiện OOD (MobileNetV3-Small)", "t04h_ood_quantitative_audit.csv"),
+        ("Kiểm định định lượng bộ phát hiện OOD cố định (100 ảnh OOD)", "t04h_ood_quantitative_audit.csv"),
+        ("Thí nghiệm điểm thưởng: Ảnh gốc ISIC 2019 chưa tiền xử lý vs Ảnh tiền xử lý (280 cặp)", "t04i_raw_vs_preprocessed_test.csv"),
     ]:
         p = TAB_DIR / fname
         if p.exists():
             st.subheader(title)
             st.dataframe(pd.read_csv(p), use_container_width=True)
-    for fig_name in ["f08_calibration_reliability.png", "f09_test_cm_and_bootstrap.png", "f11_counterfactual_and_ood_audit.png"]:
+    for fig_name in ["f08_calibration_reliability.png", "f09_test_cm_and_bootstrap.png", "f11_counterfactual_and_ood_audit.png", "f12_raw_vs_preprocessed_audit.png"]:
         fp = FIG_DIR / fig_name
         if fp.exists():
             st.image(str(fp))

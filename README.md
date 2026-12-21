@@ -93,7 +93,8 @@ Khóa mô hình **`E2 = 0.15 A1 + 0.35 B1 + 0.50 D1`** (`Val BalAcc = 59.36%`, `
   * **ROC-AUC 8 lớp & phân rã mức giảm:** `Macro ROC-AUC = 0.9244`, nhưng riêng 2 lớp hiếm **`VASC` (`12` cụm tổn thương test, AUC `0.9581`)** và **`DF` (`13` cụm, AUC `0.9531`)** chiếm **`71.0%`** mức giảm `Balanced Accuracy` từ `Val` (`59.36%`) xuống `Test` (`50.04%`).
   * **Hậu kiểm Logit Adjustment (`t04f_logit_adjustment_ablation.csv`, chọn $\tau$ duy nhất trên `Val`, giữ nguyên `v1` chính thức):** $\tau = 0.76$ nâng `Val BalAcc` lên **`65.05%`** và `Test BalAcc` lên **`53.32%`** (`+3.28` điểm `%`); $\tau = 0.30$ đạt `Test BalAcc = 52.65%` trong khi giữ nguyên `Macro-F1 = 50.80%` và không đổi `Mal AUC = 0.9012`.
   * **Grad-CAM (nhánh `D1` chiếm 50% trọng số `E2`) & `AttentionLift`:** `30` ca đúng đạt `AttentionInsideMask = 0.4237` (`AttentionLift = 2.519x`) vs `30` ca sai `0.4069` (`1.609x`); trong nhóm sai, **`BCN` (`0.3518`) thấp hơn hẳn `HAM` (`0.4458`)** và `BCN_Artifact_err` (góc đen TB `30.1%`) tụt xuống **`0.147` (`14.7%`)**.
-  * **Phản thực Metadata, Thiếu Metadata & Kiểm định OOD (`t04g`, `t04h`):** Đổi vị trí sang `palms/soles` (giữ nguyên ảnh) làm `P(MEL)` tăng `+5.84%` (`FlipCls = 11.50%`), giới tính hầu như không lệch (`FlipRef <= 0.82%`); che toàn bộ metadata về `"Không rõ"` vẫn giữ `Mal AUC = 0.8929` nhưng `Sens P1` giảm còn `84.36%`. Bộ OOD `MobileNetV3-Small` đạt **`AUROC = 0.9999`** (`100%` TPR, `1.02%` Val FPR tại `p1% = 0.7845`).
+  * **Phản thực Metadata, Thiếu Metadata & Kiểm định OOD cố định (`t04g`, `t04h`):** Đổi vị trí sang `palms/soles` (giữ nguyên ảnh) làm `P(MEL)` tăng `+5.84%` (`FlipCls = 11.50%`), trực tiếp `Age_25` vs `Age_75` làm đổi chuyển khám `17.63%`, phản thực giới tính ít nhạy (`FlipRef <= 0.82%`; thực tế nữ `Sens 90.09%` vs nam `87.95%`); che toàn bộ metadata (`All_Unknown`) vẫn giữ `Mal AUC = 0.8929` nhưng bỏ sót thêm `44` ca (`FN: 106 -> 150`, `Sens 84.36%`). Bộ OOD cố định `100` ảnh đạt **`AUROC = 1.0000`** (`100%` TPR, `Val FPR = 1.02%`, `Indep Test FPR = 2.50%` tại `p1% = 0.7845`).
+  * **Thí nghiệm điểm thưởng trên `280` ảnh gốc ISIC 2019 chưa tiền xử lý (`t04i`, `src/eval_raw_isic_images.py`):** `BalAcc` giảm từ `52.86% -> 30.97%`, `Sens P1` từ `88.14% -> 53.39%`, `ECE` tăng `0.0821 -> 0.2941` dù `Mal AUC` giữ `0.8842`; bộ OOD tự động chặn **`57.86%`** (và cảnh báo **`85.36%`**) ảnh gốc bị lệch tiền xử lý.
   * Xem đầy đủ bảng 4 chính sách `P1..P4`, ROC-AUC 8 lớp, Domain Shift theo nguồn và giới hạn lâm sàng tại [reports/MODEL_CARD.md](reports/MODEL_CARD.md).
 
 ---
@@ -137,7 +138,8 @@ ml13-skin-lesion-classification/
 │   ├── ml13_utils.py                          # PortableMetadataEncoder (JSON/NumPy), mask-crop, Logit Adj & ngưỡng
 │   ├── cnn_models.py                          # MultimodalSkinNet, Temperature Scaling, Bootstrap CI & Grad-CAM
 │   ├── extract_embeddings.py                  # Script tái lập cache embedding MobileNetV3-Small
-│   └── run_test_inference.py                  # Script tái lập test_logits_A1_B1_D1_tta4.npz từ 3 checkpoint khóa
+│   ├── run_test_inference.py                  # Script tái lập test_logits_A1_B1_D1_tta4.npz từ 3 checkpoint khóa
+│   └── eval_raw_isic_images.py                # [Điểm thưởng] Tải & đánh giá 280 ảnh gốc ISIC 2019 chưa tiền xử lý
 ├── tests/
 │   └── test_ml13_pipeline.py                  # 9 Unit tests kiểm chứng toàn bộ pipeline & portable encoder
 ├── models/
@@ -179,7 +181,9 @@ python -m nbconvert --to notebook --execute --inplace notebooks/02_baselines_and
 
 # 7. Chạy Notebook 03 (7 cấu hình CNN + Multimodal Fusion + TTA-4 + Ensemble) trên Google Colab Pro (GPU A100/L4)
 #    -> Mở notebooks/03_cnn_finetuning.ipynb trên Colab, chọn GPU A100 (~12-18 phút) hoặc L4 (~25 phút) và bấm Run All.
-#    -> Hoặc tải sẵn 3 checkpoint khóa (best_A1/B1/D1*.pt) vào models/ rồi chạy tái lập logits Test:
+#    -> Hoặc tải sẵn 3 checkpoint khóa (best_A1_effnet_wloss.pt, best_B1_resnet50_wloss.pt, best_D1_multimodal_fusion.pt)
+#       từ Google Drive dự án: https://drive.google.com/drive/folders/1QRLbncZHxJTV4wFal_bZSiaHNtYhEYZR
+#       đặt vào thư mục models/ rồi chạy tái lập logits Test:
 python src/run_test_inference.py --archive_dir ../archive --models_dir models
 
 # 8. Chạy Notebook Mốc 4 (Calibration, Test 1 lần + Bootstrap 2,000x, ROC-AUC 8 lớp, Logit Adj & Grad-CAM)

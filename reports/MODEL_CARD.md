@@ -82,13 +82,21 @@
 | **`MSK`** | `79` (`23`) | `66.45%` | `82.61% [0.667, 0.967]` | `75.00% [0.636, 0.865]` | `41.77%` |
 | **`No_ID`** | `211` (`29`) | `68.21%` | `68.97% [0.522, 0.855]` | `78.02% [0.715, 0.840]` | `28.44%` |
 
-### 4.4. Kiểm định hành vi mô hình khóa: Phản thực Metadata, Thiếu Metadata & OOD (`t04g`, `t04h`)
+### 4.4. Kiểm định hành vi mô hình khóa: Phản thực Metadata, Công bằng giới tính, Thiếu Metadata & OOD (`t04g`, `t04h`)
 * **Phản thực Metadata trên toàn bộ `2,575` ảnh `Test` (TTA-4 chính xác):**
   * Đổi vị trí thành **`palms/soles`** (giữ nguyên ảnh) làm `P(MEL)` tăng trung bình **`+5.84` điểm `%`**, đổi nhãn **`11.50%`** ảnh và đổi quyết định chuyển khám `P1` trên **`4.78%`** ảnh — lượng hóa trực tiếp độ nhạy với tương quan vị trí từ nguồn `BCN`.
-  * Đổi tuổi **`25` vs `75`** tạo chênh lệch `P(Mal)` tới **`11.73` điểm `%`** (`-7.05%` vs `+4.68%`, lật chuyển khám `8.39% – 10.10%`).
-  * Đổi giới tính (`female`/`male`) gần như không gây lệch (`FlipRef <= 0.82%`).
-* **Stress Test thiếu hoàn toàn Metadata (`All_Unknown`):** `Mal AUC` giữ vững ở **`0.8929`** (chỉ giảm `0.0083`), nhưng `Sensitivity` ở ngưỡng cố định `P1` giảm từ `88.95%` xuống **`84.36%`** (`BalAcc` giảm còn `43.60%`) do nhánh `D1` chưa huấn luyện với *Modality Dropout*.
-* **Kiểm định định lượng bộ phát hiện OOD (`MobileNetV3-Small` 64 prototype):** Trên `2,448` ảnh soi da `Val` vs `120` ảnh ngoài miền (7 nhóm đồ họa/tài liệu/nhiễu), đạt **`AUROC = 0.9999`**; tại ngưỡng khóa `p1% = 0.7845`, chặn đúng **`100.00%`** OOD với tỷ lệ từ chối nhầm ảnh soi da hợp lệ **`1.02%`** *(chưa kiểm định trên ảnh da chụp bằng điện thoại thông thường)*.
+  * **Độ nhạy theo tuổi:** So với gốc, đổi sang `Age_25` làm lật chuyển khám `10.10%` và `Age_75` làm lật `8.39%`; so sánh **trực tiếp `Age_25` vs `Age_75`** tạo chênh lệch `P(Mal)` trung bình **`11.73` điểm `%`**, đổi nhãn **`20.54%`** và đổi quyết định chuyển khám **`17.63%`**.
+  * **Giới tính:** Ít nhạy với thao tác thay đổi trường giới tính trong kịch bản phản thực (`FlipRef <= 0.82%`). Trên phân nhóm thực tế của `Test` (`P1`): nhóm nữ (`n = 1,215`) đạt `Sens = 90.09%`, `FNR = 9.91%`, `Spec = 73.59%`; nhóm nam (`n = 1,309`) đạt `Sens = 87.95%`, `FNR = 12.05%`, `Spec = 67.82%`.
+* **Stress Test thiếu hoàn toàn Metadata (`All_Unknown`):** `Mal AUC` giữ vững ở **`0.8929`** (chỉ giảm `0.0083`), nhưng tại ngưỡng cố định `P1`, `Sensitivity` giảm từ `88.95%` xuống **`84.36%` — bỏ sót thêm `44` ca thuộc nhóm mục tiêu (`FN: 106 -> 150`)**, làm đổi nhãn `341` ảnh và đổi chuyển khám `197` ảnh (`168` mất chuyển khám, `29` thêm). Kết quả cho thấy mô hình còn nhạy khi thiếu bệnh án; việc bổ sung *Modality Dropout* là giả thuyết cải thiện cần được kiểm chứng đối chứng trong nghiên cứu tiếp theo.
+* **Kiểm định định lượng bộ phát hiện OOD cố định (`MobileNetV3-Small`, 64 prototype):** Trên `2,448` ảnh soi da `Val` vs **đúng `100` ảnh ngoài miền cố định** (7 nhóm đồ họa/tài liệu/nhiễu), đạt **`AUROC = 1.0000`** (`100.00%` TPR tại `p1% = 0.7845`). Tỷ lệ từ chối nhầm ảnh soi da hợp lệ tại `p1%` là **`1.02%`** trên `Val` và **`2.50%`** trên tập **`Test` độc lập (`280` ảnh)** *(chưa kiểm định trên ảnh da chụp bằng điện thoại thông thường)*.
+
+### 4.5. Thí nghiệm điểm thưởng: Đánh giá trên `280` ảnh gốc ISIC 2019 chưa tiền xử lý (`t04i_raw_vs_preprocessed_test.csv`)
+| Đầu vào (`280` cặp ảnh Test, `275` cụm `lesion_id`, độ phân giải gốc TB `600×450`) | `BalAcc` | `Macro-F1` | `Mal AUC` | `Sens P1` | `Sens MEL` | `Spec P1` | `ECE` | `OOD Reject p1%` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Preprocessed_224` (Kaggle)** | `52.86%` | `56.79%` | `0.8997` | `88.14%` | `85.71%` | `76.54%` | `0.0821` | `2.50%` |
+| **`Raw_Original_ISIC` (Chưa tiền xử lý)** | **`30.97%`** | **`32.88%`** | `0.8842` | **`53.39%`** | **`50.00%`** | `93.21%` | **`0.2941`** | **`57.86%`** *(cảnh báo `p5%`: `85.36%`)* |
+
+* **Ý nghĩa:** Mô hình phụ thuộc rõ rệt vào quy trình tiền xử lý (`BalAcc` giảm `21.89` điểm `%`, `Sens P1` giảm `34.75` điểm `%`, `ECE` tăng `3.58x`, `42.50%` ảnh đổi nhãn và `26.43%` lật chuyển khám) dù khả năng xếp hạng `Mal AUC` vẫn giữ `0.8842`. Điểm tích cực là bộ OOD khóa tự động chặn được **`57.86%`** (và cảnh báo **`85.36%`**) ảnh gốc sai khác tiền xử lý.
 
 ---
 
