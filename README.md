@@ -6,7 +6,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=flat-square)
 ![Dataset](https://img.shields.io/badge/Dataset-ISIC%202019%20(25%2C331%20imgs)-0B7A75?style=flat-square)
 ![Split](https://img.shields.io/badge/Split-Leakage--Free%20by%20lesion__id-2A9D8F?style=flat-square)
-![Milestone](https://img.shields.io/badge/Progress-Milestone%202%20Completed-1D3557?style=flat-square)
+![Milestone](https://img.shields.io/badge/Progress-Milestone%203%20Completed-1D3557?style=flat-square)
 ![License](https://img.shields.io/badge/Data%20License-CC%20BY--NC%204.0-6C757D?style=flat-square)
 
 ---
@@ -41,6 +41,23 @@ Toàn bộ phân tích tương quan nhãn và đặc trưng được thực hi�
 | **Đường tắt nguồn ảnh (Shortcut)** | `palms/soles` có `MEL = 49.24%` nhưng **`95.08%`** đến từ **`BCN`** (`55.50%` ác tính vs `19.54%` ở `HAM`). `MSK` và `No_ID` có `0%` ở 5 lớp `AK/BCC/DF/SCC/VASC`. | Đánh giá riêng hiệu năng theo từng nguồn ảnh (`BCN`, `HAM`, `MSK`) ở giai đoạn đánh giá mô hình. |
 | **Đường tắt thị giác (Dark Corners & t-SNE)** | **`41.0%`** ảnh `BCN` bị góc đen vignetting (`Do_sang_TB = 143.24`) so với **`0.0%`** ở `HAM` (`163.90`) và `MSK` (`156.89`). `5-NN` trên embedding `MobileNetV3-Small` đoán nguồn đạt **`83.71%`** vs **`39.16%`** (`Balanced Acc`) đoán 8 lớp. | Áp dụng **`RandomResizedCrop`, xoay, lật và `ColorJitter` nhẹ** trên `train` để làm mờ dấu vết thiết bị chụp; bắt buộc **fine-tune** CNN thay vì chỉ dùng embedding cố định. |
 
+### 2.1. Kết quả Benchmark Baseline trên tập `Val` (`n = 2,448` — Mốc 3, `notebooks/02_baselines_and_features.ipynb`)
+
+| Mô hình (đều giữ kín `Test`) | `Accuracy` | **`Balanced Acc`** | **`Macro-F1`** | `Macro AUC` | **`Mal AUC`** | `Spec @ 90% Sens` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `B1_Majority_NV` (lớp đa số) | `0.5245` | `0.1250` | `0.0860` | `0.5000` | `0.5000` | `0.0000` |
+| `B2a_Meta_LogReg_Bal` (chỉ bệnh án) | `0.3223` | `0.3099` | `0.1895` | `0.7522` | `0.8041` | `0.4302` |
+| `B2b_Meta_HistGB_Bal` (chỉ bệnh án) | `0.3284` | `0.2900` | `0.2028` | `0.7283` | `0.7790` | `0.4445` |
+| `B3a_ImgEmb_LogReg_UnW (C=0.1)` | `0.6675` | `0.4043` | `0.4385` | `0.8743` | `0.8536` | `0.5910` |
+| `B3b_ImgEmb_LogReg_Bal (C=0.005)` | `0.5539` | `0.5234` | `0.3992` | `0.8603` | `0.8390` | `0.5125` |
+| **`B4_Fusion_Img+Meta (C=0.005)`** | `0.5899` | **`0.5295`** | **`0.4166`** | **`0.8764`** | **`0.8696`** | **`0.6197`** |
+
+* **Phát hiện nổi bật Mốc 3:**
+  * Dùng `class_weight="balanced"` nâng **`Balanced Accuracy` thêm `+11.91%`** (`40.43% -> 52.34%`) nhờ cứu Recall các lớp hiếm/ác tính (`DF +48.39%`, `SCC +40.32%`, `AK +21.06%`).
+  * Ghép **Ảnh + Siêu dữ liệu (`B4`)** đẩy **`Mal AUC = 0.8696`** (`+3.06%`) và **`Spec @ 90% Sens = 61.97%`** (`+10.72%` so với chỉ dùng ảnh).
+  * Thử nghiệm **Cắt sát mặt nạ (`pad=12%`)** làm giảm `BalAcc` (`43.78%` vs `48.16%` ảnh đầy đủ) do mất ngữ cảnh da lành xung quanh -> giữ ảnh đầy đủ + `RandomResizedCrop(0.8–1.0)` cho `notebooks/03_cnn_finetuning.ipynb` (GPU T4).
+  * Chênh lệch theo nguồn ảnh (`B4`): `HAM` đạt `BalAcc = 54.76%` (`Mal AUC = 0.8827`) trong khi `BCN` chỉ đạt `41.90%` (`Mal AUC = 0.8365`).
+
 ---
 
 ## 3. Dataset & Cơ cấu 8 lớp tổn thương da
@@ -73,8 +90,12 @@ ml13-skin-lesion-classification/
 │   ├── download_data.py                       # Script tải dataset từ Kaggle
 │   └── verify_dataset.py                      # Kiểm tra toàn vẹn file và 0% rò rỉ lesion_id
 ├── notebooks/
-│   └── 01_eda_and_plan.ipynb                  # [Mốc 2] EDA chuyên sâu, kế hoạch tiền xử lý & chỉ số
-├── src/                                       # [Mốc 3-4] Pipeline PyTorch, đánh giá, Grad-CAM
+│   ├── 01_eda_and_plan.ipynb                  # [Mốc 2] EDA chuyên sâu, kế hoạch tiền xử lý & chỉ số
+│   ├── 02_baselines_and_features.ipynb        # [Mốc 3] 3 Baseline, Fusion Img+Meta, Mask-Crop & Domain Shift
+│   └── 03_cnn_finetuning.ipynb                # [Mốc 3] Fine-tune 2 giai đoạn EfficientNet-B0 & ResNet-50 (GPU T4)
+├── src/
+│   ├── __init__.py
+│   └── ml13_utils.py                          # Tiền xử lý siêu dữ liệu, mask-crop & đánh giá chuẩn ML13
 ├── models/                                    # [Mốc 3-4] Liên kết/checkpoint mô hình đã huấn luyện
 ├── app/                                       # [Mốc 4] Ứng dụng demo Streamlit/Gradio
 └── reports/
@@ -111,8 +132,8 @@ jupyter notebook notebooks/01_eda_and_plan.ipynb
 | :---: | :---: | :--- | :--- | :---: |
 | **Mốc 1** | Tuần 1 | Đề xuất dự án, khởi tạo Git, tải & kiểm chứng dataset không rò rỉ, từ điển dữ liệu. | `reports/De_xuat_Du_an_Tuan1_ML13.docx` + Git | **Hoàn thành** |
 | **Mốc 2** | Tuần 2 | EDA chuyên sâu (lệch lớp, nguồn ảnh, `dHash`, `MNAR`, góc đen vignetting, t-SNE), chốt kế hoạch tiền xử lý & chỉ số. | `notebooks/01_eda_and_plan.ipynb` | **Hoàn thành** |
-| **Mốc 3** | Tuần 3 | 3 Baseline (Majority, Metadata + GBDT, Frozen Embedding + LR) + tinh chỉnh 2 kiến trúc CNN (`EfficientNet-B0`, `ResNet-50`/`ConvNeXt-Tiny`), so sánh 2 cách xử lý lệch lớp trên `Val`. | Notebooks 02–03 + 5 slide giữa kỳ | Tiếp theo |
-| **Mốc 4** | Tuần 4 | Temperature Scaling, chọn ngưỡng chuyển khám (`Sensitivity >= 0.90` trên `Val`), chấm `Test` 1 lần + Bootstrap 95% CI, thí nghiệm rò rỉ, phân tích 30 ca sai, Demo App & Model Card. | Demo App + Bảng kết quả + Model Card | Kế hoạch |
+| **Mốc 3** | Tuần 3 | 3 Baseline (Majority, Metadata + HGB/LR, Frozen Embedding + LR), Fusion Img+Meta, Mask-Crop & chuẩn bị fine-tune 2 CNN (`EfficientNet-B0`, `ResNet-50`) trên GPU T4. | `02_baselines_and_features.ipynb`, `03_cnn_finetuning.ipynb`, `src/ml13_utils.py` | **Hoàn thành (CPU) / Sẵn sàng GPU** |
+| **Mốc 4** | Tuần 4 | Chạy `03_cnn_finetuning.ipynb` trên GPU T4, Temperature Scaling, chọn ngưỡng chuyển khám (`Sensitivity >= 0.90` trên `Val`), chấm `Test` 1 lần + Bootstrap 95% CI, thí nghiệm rò rỉ, Demo App & Model Card. | Demo App + Bảng kết quả + Model Card | Tiếp theo |
 | **Mốc 5** | Tuần thi | Hoàn thiện báo cáo tổng kết, slide bảo vệ, kiểm tra tái lập và bảo vệ vấn đáp. | Đủ 8 sản phẩm + 2 sản phẩm riêng ML13 | Kế hoạch |
 
 ---

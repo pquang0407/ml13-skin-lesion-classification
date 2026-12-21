@@ -20,12 +20,14 @@ archive/
 *.tif
 *.tiff
 
-# Trained Model Weights
+# Trained Model Weights & Cached Embeddings
 models/*.pt
 models/*.pth
 models/*.ckpt
 models/*.h5
 models/*.onnx
+models/*.npz
+models/*.npy
 *.safetensors
 
 # OS / IDE
