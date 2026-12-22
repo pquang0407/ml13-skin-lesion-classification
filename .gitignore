@@ -36,3 +36,8 @@ PROGRESS.md
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Local checkpoints and validation caches
+models/v4_densenet_private/
+models/v3_private/
+notebooks/03b_cnn_v3_experiments.ipynb

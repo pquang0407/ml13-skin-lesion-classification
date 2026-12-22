@@ -79,7 +79,7 @@ def main():
                     if len(overlap) > 0:
                         leak_found = True
             if not leak_found:
-                print("==> KET LUAN: AN TOAN 100% — Khong co lesion_id nao nam o 2 split!")
+                print("==> KET LUAN: Khong trung lesion_id da biet. Anh thieu ma khong the kiem tra bang phep giao nay.")
             else:
                 print("==> CANH BAO: PHAT HIEN RO RI LESION_ID!")
 
