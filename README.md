@@ -89,7 +89,7 @@ E2 gồm EfficientNet-B0 A1 (4.017.796), ResNet-50 B1 (23.524.424) và ResNet-50
 | Validation | Balanced Accuracy | Macro-F1 | Câu hỏi |
 |---|---:|---:|---|
 | Lớp đa số NV | 12,50% | 8,60% | Accuracy có bị chi phối bởi NV? |
-| Metadata + HistGradientBoosting | 29,00% | 20,28% | Tuổi, giới và vị trí cung cấp bao nhiêu thông tin? |
+| Metadata + HistGradientBoosting | 29,00% | 20,28% | Tuổi, giới tính và vị trí cung cấp bao nhiêu thông tin? |
 | MobileNetV3-Small đóng băng + Logistic cân bằng | 52,34% | 39,92% | Đặc trưng ảnh cố định làm được gì? |
 | Ảnh + metadata + Logistic cân bằng | 52,95% | 41,66% | Thêm metadata có giúp ích? |
 | E2 · 3 CNN | 59,36% | 61,22% | Mức đối chứng sau fine-tuning |
