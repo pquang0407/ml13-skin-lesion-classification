@@ -10,7 +10,7 @@
 
 [Kiến trúc](#kien-truc) · [Thực nghiệm](#thi-nghiem) · [Kết quả Test](#ket-qua) · [Chạy trên máy](#chay) · [Tiến độ](PROCESS.md)
 
-Nguyễn Văn Phú Quang (MSSV: 2451267575) · Lê Quang Huy (MSSV: ...)
+Nguyễn Văn Phú Quang (MSSV: 2451267575) · Lê Quang Huy (MSSV: 2451267572)
 
 </div>
 
