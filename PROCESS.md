@@ -1,6 +1,6 @@
 # ML13 · Nhật ký tiến độ
-**Nguyễn Văn Phú Quang · 2451267575**
-[README](README.md) · [Model Card](reports/MODEL_CARD.md) · [Kiến trúc và log D1–D8](notebooks/03c_densenet_multiscale_multitask.ipynb)
+**Nguyễn Văn Phú Quang · 2451267575 · Lê Quang Huy · 2451267572**
+[README](README.md) · [Báo cáo Tuần 1–3](reports/Bao_cao_ML13_Tuan1_den_Tuan3.docx) · [Slide Tuần 3](reports/Slide_ML13_Tuan3.pptx) · [Model Card](reports/MODEL_CARD.md) · [Kiến trúc và log D1–D8](notebooks/03c_densenet_multiscale_multitask.ipynb)
 
 ## Nội dung báo cáo tuần 1–3
 
@@ -10,7 +10,7 @@
 | 2 · Đặc trưng | Metadata, vùng cắt và ảnh đầy đủ đóng góp gì? | [02](notebooks/02_baselines_and_features.ipynb) · baseline, ROI, bảng tham số, [thí nghiệm leakage](reports/tables/t02c_leakage_experiment.csv) |
 | 3 · Mô hình | Một backbone có thể phục vụ hai nhiệm vụ tới mức nào? | [03](notebooks/03_cnn_finetuning.ipynb) · hai kiến trúc CNN, [03c](notebooks/03c_densenet_multiscale_multitask.ipynb) · D1–D8, loss đa nhiệm và ma trận 2 × 2 |
 
-**Số cần nhớ.** Trong 5-fold Train, chia theo ảnh cho 54,21% Balanced Accuracy, chia theo tổn thương cho 48,38%. Với D8, 276.585 tham số học ở giai đoạn đầu và 7.230.441 sau khi mở backbone. D8 nhỏ hơn E2 43.839.627 tham số. Sự khác biệt về kích thước chưa xác nhận thời gian chạy.
+**Số cần nhớ.** Trong 5-fold Train, chia theo ảnh cho 54,21% Balanced Accuracy, chia theo tổn thương cho 48,38%. Với D8, 276.585 tham số học ở giai đoạn đầu và 7.230.441 sau khi mở backbone. D8 nhỏ hơn E2 43.839.627 tham số (giảm 85,84%). Tổng ngân sách huấn luyện ghi nhận của 2 nhánh CNN chính là 15 lượt trong 321,70 phút (74,86 phút ở 03; 246,84 phút ở 03c). Sự khác biệt về kích thước chưa xác nhận thời gian chạy.
 
 ## Đối chiếu bảy bước trong đề ML13
 
