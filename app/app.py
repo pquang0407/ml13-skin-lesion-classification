@@ -213,7 +213,9 @@ if page == "1. Phân tích & Khuyến nghị chuyển khám":
 
     with col2:
         if up is not None:
-            rgb = np.array(Image.open(up).convert("RGB"))
+            file_bytes = np.frombuffer(up.getvalue(), dtype=np.uint8)
+            bgr_dec = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+            rgb = cv2.cvtColor(bgr_dec, cv2.COLOR_BGR2RGB) if bgr_dec is not None else np.array(Image.open(up).convert("RGB"))
             st.image(rgb, caption="Ảnh soi da đầu vào", width=320)
             with st.spinner("Đang kiểm tra OOD, chạy D5 và tính Grad-CAM..."):
                 out = predict_d5(rgb, age, sex, site, mode_key, policy_key)
