@@ -1,0 +1,16 @@
+Khoi / Lop,Kich thuoc kenh,Tham so (D1/D2),Tham so (D3/D4)
+Stem (conv0 7x7 + norm0),3 -> 64,9536,9536
+DenseBlock 1 (6 dense layers),64 -> 256,335040,335040
+Transition 1 (BN + Conv1x1 + AvgPool),256 -> 128,33280,33280
+DenseBlock 2 (12 dense layers),128 -> 512,919680,919680
+Transition 2 (BN + Conv1x1 + AvgPool),512 -> 256,132096,132096
+DenseBlock 3 (24 dense layers),256 -> 1024,2837760,2837760
+Transition 3 (BN + Conv1x1 + AvgPool),1024 -> 512,526336,526336
+DenseBlock 4 (16 dense layers) + norm5,512 -> 1024,2160128,2160128
+Multi-Scale Proj2 (DB2: 512 -> 128 + BN),512 -> 128,0,65920
+Multi-Scale Proj3 (DB3: 1024 -> 128 + BN),1024 -> 128,0,131456
+Multi-Scale Proj4 (DB4: 1024 -> 128 + BN),1024 -> 128,0,131456
+Metadata MLP (14 -> 64 -> 32 + ModDrop),14 -> 32,3168,3168
+Shared FC + BN (1056->256 / 416->256),Fused -> 256,271104,107264
+Classification Head (Linear 256 -> 8),256 -> 8,2056,2056
+Binary Risk Head (Linear 256 -> 1),256 -> 1,257,257

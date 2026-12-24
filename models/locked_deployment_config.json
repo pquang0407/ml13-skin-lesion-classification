@@ -1,43 +1,78 @@
 {
-  "model_name": "E2_Calibrated_Ensemble(0.15A1+0.35B1+0.50D1)",
-  "ensemble_weights": {
-    "A1": 0.15,
-    "B1": 0.35,
-    "D1": 0.5
-  },
-  "temperature": 1.0926741514527927,
-  "class_names": [
-    "AK",
-    "BCC",
-    "BKL",
-    "DF",
-    "MEL",
-    "NV",
-    "SCC",
-    "VASC"
+  "model_id": "D5_DenseNet121_MultiScale_MultiTask_3Seed_Ensemble",
+  "backbone": "densenet121",
+  "architecture": "DenseNet-121 + Multi-Scale Fusion (DB2+DB3+DB4 -> 384) + Metadata MLP (14->64->32, Modality Dropout 0.25) + Multi-Task (8-class WCE+LS0.05 + Binary Risk BCE)",
+  "classes": ["AK", "BCC", "BKL", "DF", "MEL", "NV", "SCC", "VASC"],
+  "malignant_classes": ["AK", "BCC", "MEL", "SCC"],
+  "checkpoints": [
+    "models/densenet_d1_d5/checkpoints/D4_s75.pt",
+    "models/densenet_d1_d5/checkpoints/D4_s42.pt",
+    "models/densenet_d1_d5/checkpoints/D4_s123.pt"
   ],
-  "malignant_indices": [
-    0,
-    1,
-    4,
-    6
+  "seeds": [75, 42, 123],
+  "ensemble_weights": [0.3333333333333333, 0.3333333333333333, 0.3333333333333333],
+  "params_per_model": 7395433,
+  "total_params": 22186299,
+  "logit_adjustment_tau": 0.2,
+  "log_prior": [
+    -3.3325985212126104,
+    -2.0589709955051747,
+    -2.2619600845869066,
+    -4.693023502354084,
+    -1.7040343426849829,
+    -0.6804256076815048,
+    -3.653468963329575,
+    -4.693023502354084
   ],
-  "policies": {
-    "P1": {
-      "label": "Sens gop >= 90% (Chinh thuc)",
-      "threshold": 0.29821925029533536
+  "risk_mode": "Sum_over_malignant_calibrated_before_logit_adjustment",
+  "default_demo_mode": "fast_single",
+  "official_report_mode": "accurate_tta4",
+  "modes": {
+    "accurate_tta4": {
+      "label": "Accurate Mode (D5 TTA-4 · 12 forward/ảnh · 253.3 ms L4)",
+      "use_tta4": true,
+      "forwards_per_image": 12,
+      "latency_l4_ms": 253.34,
+      "vram_mb": 294.2,
+      "T_star": 0.7155336720644647,
+      "val_nll_before": 0.7679511786642351,
+      "val_nll_after": 0.7124872619062022,
+      "val_ece_before": 0.1095716654312092,
+      "val_ece_after": 0.01333068597892899,
+      "val_brier_before": 0.10259554488336765,
+      "val_brier_after": 0.0998876935163305,
+      "val_bal_acc": 0.6848857102793322,
+      "val_macro_f1": 0.6148327997290923,
+      "val_mal_auc": 0.9297121532661237,
+      "policies": {
+        "P1": {"label": "P1 — Độ nhạy nhóm nguy cơ ≥ 90% trên Val", "threshold": 0.26709876515143505},
+        "P2": {"label": "P2 — Độ nhạy nhóm nguy cơ ≥ 95% trên Val", "threshold": 0.14348475742274458},
+        "P3": {"label": "P3 — Độ nhạy riêng MEL ≥ 90% trên Val", "threshold": 0.17311167631680605},
+        "P4": {"label": "P4 — Độ nhạy riêng MEL ≥ 95% trên Val", "threshold": 0.09097183499930223}
+      }
     },
-    "P2": {
-      "label": "Sens gop & MEL >= 90% (Uu tien MEL)",
-      "threshold": 0.21332479255142917
-    },
-    "P3": {
-      "label": "Sens gop >= 95% (An toan cao)",
-      "threshold": 0.19022449084692045
-    },
-    "P4": {
-      "label": "Sens gop >= 90% & MEL >= 95% (Bao ve MEL toi da)",
-      "threshold": 0.1533204244762687
+    "fast_single": {
+      "label": "Fast Mode (D5 Single · 3 forward/ảnh · 62.8 ms L4 — Khuyên dùng Demo)",
+      "use_tta4": false,
+      "forwards_per_image": 3,
+      "latency_l4_ms": 62.81,
+      "vram_mb": 275.8,
+      "T_star": 0.7354927019722531,
+      "val_nll_before": 0.7853074288802938,
+      "val_nll_after": 0.7377568149471145,
+      "val_ece_before": 0.10089281020135282,
+      "val_ece_after": 0.01772557866331275,
+      "val_brier_before": 0.10474478827065112,
+      "val_brier_after": 0.10265436253521795,
+      "val_bal_acc": 0.6667117794975649,
+      "val_macro_f1": 0.6034367030745718,
+      "val_mal_auc": 0.9261170237912326,
+      "policies": {
+        "P1": {"label": "P1 — Độ nhạy nhóm nguy cơ ≥ 90% trên Val", "threshold": 0.25646003014470276},
+        "P2": {"label": "P2 — Độ nhạy nhóm nguy cơ ≥ 95% trên Val", "threshold": 0.13327328498517488},
+        "P3": {"label": "P3 — Độ nhạy riêng MEL ≥ 90% trên Val", "threshold": 0.16445129056462102},
+        "P4": {"label": "P4 — Độ nhạy riêng MEL ≥ 95% trên Val", "threshold": 0.10119102004827271}
+      }
     }
   }
 }

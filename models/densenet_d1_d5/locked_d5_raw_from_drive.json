@@ -1,0 +1,78 @@
+{
+  "model_id": "D19_MultiSeed_MultiScale_MultiTask_DenseNet121",
+  "backbone": "densenet121",
+  "checkpoints": [
+    "D14_D6_densenet121_wce_ls005_s75.pt",
+    "D16a_D14_densenet121_wce_ls005_s42.pt",
+    "D16b_D14_densenet121_wce_ls005_s123.pt"
+  ],
+  "ensemble_weights": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333
+  ],
+  "logit_adjustment_tau": 0.2,
+  "log_prior": [
+    -3.3325985212126104,
+    -2.0589709955051747,
+    -2.2619600845869066,
+    -4.693023502354084,
+    -1.7040343426849829,
+    -0.6804256076815048,
+    -3.653468963329575,
+    -4.693023502354084
+  ],
+  "risk_mode": "Sum_over_malignant_calibrated_before_logit_adjustment",
+  "malignant_classes": [
+    "AK",
+    "BCC",
+    "MEL",
+    "SCC"
+  ],
+  "modes": {
+    "accurate_tta4": {
+      "mode": "D19_TTA4_Accurate",
+      "T_star": 0.7155336720644647,
+      "val_nll_before": 0.7679511786642351,
+      "val_nll_after": 0.7124872619062022,
+      "val_ece_before": 0.1095716654312092,
+      "val_ece_after": 0.01333068597892899,
+      "val_brier_before": 0.10259554488336765,
+      "val_brier_after": 0.0998876935163305,
+      "val_bal_acc": 0.6848857102793322,
+      "val_macro_f1": 0.6148327997290923,
+      "val_mal_auc": 0.9297121532661237,
+      "val_sens_p1": 0.9004739336492891,
+      "val_sens_mel_p1": 0.8264248704663213,
+      "val_spec_p1": 0.7930174563591023,
+      "thresholds": {
+        "P1_Sens90": 0.26709876515143505,
+        "P2_Sens95": 0.14348475742274458,
+        "P3_SensMEL90": 0.17311167631680605,
+        "P4_SensMEL95": 0.09097183499930223
+      }
+    },
+    "fast_single": {
+      "mode": "D19_Single_Fast",
+      "T_star": 0.7354927019722531,
+      "val_nll_before": 0.7853074288802938,
+      "val_nll_after": 0.7377568149471145,
+      "val_ece_before": 0.10089281020135282,
+      "val_ece_after": 0.01772557866331275,
+      "val_brier_before": 0.10474478827065112,
+      "val_brier_after": 0.10265436253521795,
+      "val_bal_acc": 0.6667117794975649,
+      "val_macro_f1": 0.6034367030745718,
+      "val_mal_auc": 0.9261170237912326,
+      "val_sens_p1": 0.9004739336492891,
+      "val_sens_mel_p1": 0.8316062176165803,
+      "val_spec_p1": 0.7817955112219451,
+      "thresholds": {
+        "P1_Sens90": 0.25646003014470276,
+        "P2_Sens95": 0.13327328498517488,
+        "P3_SensMEL90": 0.16445129056462102,
+        "P4_SensMEL95": 0.10119102004827271
+      }
+    }
+  }
+}

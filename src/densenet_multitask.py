@@ -16,6 +16,32 @@ MALIGNANT_INDICES = [CLASS_TO_IDX[c] for c in ["AK", "BCC", "MEL", "SCC"]]
 MEL_IDX = CLASS_TO_IDX["MEL"]
 
 
+def softmax_np(logits: np.ndarray, temperature: float = 1.0) -> np.ndarray:
+    z = np.asarray(logits, dtype=np.float64) / float(temperature)
+    z = z - np.max(z, axis=-1, keepdims=True)
+    e = np.exp(z)
+    return e / np.sum(e, axis=-1, keepdims=True)
+
+
+def compute_nll(logits: np.ndarray, y_true: np.ndarray, temperature: float = 1.0) -> float:
+    probs = np.clip(softmax_np(logits, temperature=temperature), 1e-12, 1.0)
+    return float(-np.mean(np.log(probs[np.arange(len(y_true)), y_true])))
+
+
+def compute_ece(probs: np.ndarray, y_true: np.ndarray, n_bins: int = 15) -> float:
+    conf = np.max(probs, axis=1)
+    pred = np.argmax(probs, axis=1)
+    acc = (pred == y_true).astype(np.float64)
+    bins = np.linspace(0.0, 1.0, n_bins + 1)
+    ece = 0.0
+    for i in range(n_bins):
+        lo, hi = bins[i], bins[i + 1]
+        m = (conf > lo) & (conf <= hi) if i > 0 else (conf >= lo) & (conf <= hi)
+        if m.sum() > 0:
+            ece += (m.sum() / len(y_true)) * abs(acc[m].mean() - conf[m].mean())
+    return float(ece)
+
+
 class DenseNetMultiScaleMultiTask(nn.Module):
     """DenseNet-121 + optional Multi-Scale Feature Fusion (DB2+DB3+DB4 -> 384)
     + optional Metadata MLP (with Modality Dropout) + optional Multi-Task Binary Referral Head.
@@ -182,10 +208,44 @@ def prepare(root):
     return df_va, df_te, encode_meta_df
 
 
-def load_model(ckpt, device):
-    net = DenseNetMultiScaleMultiTask(use_metadata=True, use_multitask=True, pretrained=False)
+def load_model(ckpt, device, use_multiscale=True):
+    net = DenseNetMultiScaleMultiTask(
+        use_metadata=True, use_multiscale=use_multiscale, use_multitask=True, pretrained=False
+    )
     net.load_state_dict(torch.load(ckpt, map_location="cpu", weights_only=True))
     return net.eval().to(device, memory_format=torch.channels_last)
+
+
+def load_d5_ensemble(ckpt_paths, device):
+    """Nap 3 checkpoint cua D4 (seed 75, 42, 123) de tao mo hinh chinh thuc D5."""
+    return [load_model(p, device, use_multiscale=True) for p in ckpt_paths]
+
+
+def parameter_breakdown(net: DenseNetMultiScaleMultiTask) -> dict[str, int]:
+    """Phan ra chinh xac so tham so tung khoi cau truc (khong dem trung, bo qua buffer)."""
+    p_bb = sum(p.numel() for p in net.features.parameters())
+    p_ms = 0
+    if net.use_multiscale:
+        p_ms = (
+            sum(p.numel() for p in net.proj2.parameters())
+            + sum(p.numel() for p in net.proj3.parameters())
+            + sum(p.numel() for p in net.proj4.parameters())
+        )
+    p_meta = sum(p.numel() for p in net.meta_mlp.parameters()) if net.meta_mlp is not None else 0
+    p_shared = sum(p.numel() for p in net.shared_fc.parameters())
+    p_cls = sum(p.numel() for p in net.cls_head.parameters())
+    p_risk = sum(p.numel() for p in net.risk_head.parameters()) if net.risk_head is not None else 0
+    p_total = sum(p.numel() for p in net.parameters())
+    assert p_bb + p_ms + p_meta + p_shared + p_cls + p_risk == p_total
+    return {
+        "Backbone (DenseNet-121)": p_bb,
+        "Multi-Scale Proj (DB2/3/4)": p_ms,
+        "Metadata MLP (14->64->32)": p_meta,
+        "Shared FC (256)": p_shared,
+        "Cls Head (8 lop)": p_cls,
+        "Risk Head (1 logit)": p_risk,
+        "Tong tham so": p_total,
+    }
 
 
 def tensor(a):
@@ -239,13 +299,26 @@ def run(root, ckpt, cache):
 
 
 def gradcam(net, x, meta, target):
-    """Class CAM on unflipped view, post-norm5, without changing model state."""
+    """Class CAM on unflipped view, post-norm5 (supports both Single-Scale D1/D2 and Multi-Scale D3/D4/D5)."""
+    f = net.features
     with torch.no_grad():
-        fmap = F.relu(net.features(x))
-        encoded = net.meta_mlp(meta)
+        h = f.pool0(f.relu0(f.norm0(f.conv0(x))))
+        h = f.transition1(f.denseblock1(h))
+        x2 = f.denseblock2(h)
+        x3 = f.denseblock3(f.transition2(x2))
+        x4 = F.relu(f.norm5(f.denseblock4(f.transition3(x3))), inplace=True)
+        encoded = net.meta_mlp(meta) if net.use_metadata else None
+        if net.use_multiscale:
+            p2 = net.proj2(F.adaptive_avg_pool2d(F.relu(x2), (1, 1)).flatten(1))
+            p3 = net.proj3(F.adaptive_avg_pool2d(F.relu(x3), (1, 1)).flatten(1))
     with torch.enable_grad():
-        fmap = fmap.detach().requires_grad_()
-        z = torch.cat([fmap.mean((2, 3)), encoded], 1)
+        fmap = x4.detach().requires_grad_()
+        if net.use_multiscale:
+            p4 = net.proj4(F.adaptive_avg_pool2d(fmap, (1, 1)).flatten(1))
+            f_img = torch.cat([p2, p3, p4], dim=1)
+        else:
+            f_img = fmap.mean((2, 3))
+        z = torch.cat([f_img, encoded], 1) if encoded is not None else f_img
         score = net.cls_head(net.shared_fc(z))[0, int(target)]
         (grad,) = torch.autograd.grad(score, fmap)
         cam = (grad.mean((2, 3), keepdim=True) * fmap).sum(1, keepdim=True).relu()

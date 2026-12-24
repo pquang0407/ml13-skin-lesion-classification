@@ -1,39 +1,33 @@
-# Model Card · D8
-**ML13 · DenseNet-121 đa nhiệm · ISIC 2019**
-[Notebook đánh giá](../notebooks/04_calibration_test_and_xai.ipynb) · [Cấu hình](../models/d8_config.json) · [Đối chứng E2](MODEL_CARD_E2.md)
+# Model Card — ML13 Skin Lesion Classification & Triage (`D5` · DenseNet-121)
 
-## 1 · Phạm vi
+## 1. Thông tin tổng quan
+- **Đề tài:** ML13 — Phân loại 8 lớp tổn thương da từ ảnh soi da (Dermoscopy) & Chọn ngưỡng chuyển khám chuyên khoa.
+- **Nhóm thực hiện:** Nguyễn Văn Phú Quang (`2451267575`) & Lê Quang Huy (`2451267572`), lớp `S27-66TTNT`, Trường Đại học Thủy Lợi — Phân hiệu.
+- **Mô hình chính thức:** **`D5` — DenseNet-121 Multi-Scale Multi-Task 3-Seed Ensemble** (`seed 75, 42, 123`; tổng `22.186.299` tham số = `22,19M`; `7.395.433` tham số/mô hình).
+- **Hệ thống 5 cấu hình đối chứng thuần DenseNet-121:**
+  - `D1`: `DenseNet-121 + Metadata MLP + Multi-Task` (`7.230.441` tham số) — Mô hình cơ sở.
+  - `D2`: `D1 + Mask-Aware Crop` (`7.230.441` tham số) — Đánh giá hiệu quả mask.
+  - `D3`: `D2 + Multi-Scale Fusion (DB2 + DB3 + DB4 -> 384)` (`7.395.433` tham số) — Đánh giá đặc trưng đa tầng.
+  - `D4`: `D3 + Label Smoothing 0,05` (`7.395.433` tham số) — Mô hình đơn hoàn chỉnh.
+  - **`D5`**: Ensemble 3 seed `D4` (`75, 42, 123`) + Logit Adjustment ($\tau = 0,20$) — **Mô hình chính thức**.
 
-Dành cho sinh viên, giảng viên và người nghiên cứu kiểm tra khả năng phân loại ảnh soi da. Đầu vào là ảnh RGB cùng tuổi, giới và vị trí tùy chọn. Ảnh điện thoại thông thường và ảnh ngoài miền không thuộc phạm vi đánh giá. Kết quả không thay thế bác sĩ, chẩn đoán mô bệnh học hay quyết định chăm sóc.
+## 2. Dữ liệu & Chống rò rỉ
+- **Bộ dữ liệu:** ISIC 2019 (25.331 ảnh `224x224`, 8 lớp: `AK, BCC, BKL, DF, MEL, NV, SCC, VASC`).
+- **Phân chia cố định theo `lesion_id`:** `Train = 20.308` | `Val = 2.448` | `Test = 2.575` (giao nhau `lesion_id` giữa 3 tập `= 0`).
+- **Lưu ý minh bạch học thuật:** Tập Test (`2.575` ảnh) từng được quan sát trong các vòng đối chứng trước; do đó kết quả `D5` dưới đây là đánh giá cấu hình đã khóa cuối cùng trên tập Test hiện có.
 
-## 2 · Dữ liệu và thiết kế
+## 3. Hiệu năng chính thức trên Validation & Test (`n = 2.575`)
+| Chế độ suy luận | Forward/ảnh | Latency (L4) | Val BalAcc | Test Acc | Test BalAcc (95% CI) | Test Macro-F1 | Test MalAUC | Test Sens P1 | Test Sens MEL | Test Spec P1 | Test ECE |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **D5 Accurate (TTA-4 — Báo cáo khóa)** | 12 | 253,34 ms | **68,49%** | **69,75%** | 56,08% (`50,20–63,53%`) | **49,40%** | **0,9029** | 89,16% | 83,22% | **73,14%** | 4,56% |
+| **D5 Fast (Single — Ưu tiên Demo)** | **3** | **62,81 ms** | 66,67% | 69,32% | **56,45%** (`50,5–63,8%`) | 49,17% | 0,9007 | **90,30%** | **85,71%** | 72,09% | **4,02%** |
 
-ISIC 2019 tiền xử lý 224 × 224, Train / Val / Test lần lượt 20.308 / 2.448 / 2.575 ảnh. Không trùng mã tổn thương đã biết giữa các split. Ảnh thiếu mã được coi là cụm độc lập. Một tổn thương có thể có nhiều ảnh. Mã tổn thương không phải mã bệnh nhân.
+- **Hiệu chuẩn xác suất (Temperature Scaling trên Validation):**
+  - `D5 Accurate`: $T^* = 0,7155$, `Val ECE` giảm từ `10,96%` xuống **`1,33%`**.
+  - `D5 Fast`: $T^* = 0,7355$, `Val ECE` giảm từ `10,09%` xuống **`1,77%`**.
+- **Chính sách chuyển khám `P1–P4` (D5 Accurate trên Test):** `P1` (`Sens 89,16%`, `Spec 73,14%`, bỏ sót `104` ca / `74` MEL); `P3` (`Sens 94,16%`, `Sens MEL 90,93%`, `Spec 65,47%`, giảm `48` ca bỏ sót tổng và `34` ca bỏ sót MEL).
 
-D8 có 7.230.441 tham số. DenseNet-121 nối đặc trưng ảnh với MLP metadata. Huấn luyện bằng CE có trọng số và BCE với hệ số 0,3. Mask hướng dẫn vùng crop trên Train. Khi suy luận, trung bình logits bốn hướng, chia nhiệt độ trước Softmax hoặc Sigmoid. Nhiệt độ của đầu 8 lớp và nhị phân lần lượt 0,98912 và 0,94497.
-
-## 3 · Ngưỡng và kết quả
-
-P1 dùng tổng xác suất MEL, BCC, SCC và AK. Chọn ngưỡng tối đa hóa độ đặc hiệu với độ nhạy ít nhất 90% trên Val. Khi hòa lấy ngưỡng nhỏ hơn. Trên CPU, P1 = 0,280358 cho độ nhạy 90,17% và độ đặc hiệu 75,56% trên Val. Head và Blend là đối chứng bổ sung.
-
-| Test | E2 | D8 Sum | CI 95% của D8 |
-|---|---:|---:|---:|
-| Accuracy | 72,00% | 69,05% | 65,95% – 72,11% |
-| **Balanced Accuracy** | 50,04% | 55,03% | 48,79% – 62,66% |
-| **Macro-F1** | 51,03% | 49,53% | 44,08% – 54,46% |
-| AUC nhóm nguy cơ | 90,12% | 90,08% | 87,96% – 92,07% |
-| Độ nhạy gộp | 88,95% | 88,74% | 85,18% – 91,76% |
-| Độ nhạy chuyển khám MEL | 81,63% | 81,18% | 73,81% – 87,36% |
-| Độ đặc hiệu | 70,79% | 70,79% | 66,96% – 74,49% |
-| Tỷ lệ chuyển khám | 51,46% | 51,38% | 48,03% – 54,93% |
-
-D8 gắn cờ 1.323 ảnh. Trong 108 ảnh nguy cơ bị bỏ sót có 83 MEL. Balanced Accuracy chưa đạt mốc kỳ vọng 65%. Độ nhạy P1 đạt 90% trên Val và dưới 90% trên Test. Khoảng tin cậy dùng bootstrap 2.000 lần trên 1.394 cụm. Test đã được dùng qua nhiều vòng, không phải tập xác nhận ngoài độc lập.
-
-Log Colab trước đây cho T_cls 0,9890, T_risk 0,9445 và ngưỡng Sum 0,28076. BalAcc 55,03%, Macro-F1 49,46%, độ nhạy Sum 88,74%. Bảng trên được tính lại từ checkpoint trên CPU, không trộn ngưỡng giữa các lần chạy.
-
-## 4 · Hạn chế
-
-- DF và VASC chỉ có 22 và 26 ảnh Test. Cần xem [chỉ số từng lớp](tables/d8/classes.csv) và [nguồn ảnh](tables/d8/sources.csv).
-- Trên **280 cặp ảnh**, Balanced Accuracy từ 55,59% ở ảnh tiền xử lý xuống 31,72% ở ảnh gốc. Độ nhạy P1 tương ứng là 88,14% và 70,34%. Đây là tập con ghép cặp, không phải toàn bộ Test.
-- Khác biệt màu ảnh, thiết bị, mask tự động và thiếu thông tin về màu da giới hạn khả năng ngoại suy. Không suy diễn tính công bằng giữa các nhóm.
-- Grad-CAM minh họa lớp dự đoán trên một ảnh không lật. Vùng sáng không phải ranh giới tổn thương. Bộ kiểm tra ngoài miền dùng MobileNetV3-Small riêng và có thể bỏ lọt ảnh lạ.
+## 4. Domain Shift, An toàn đầu vào & Giới hạn lâm sàng
+- **Domain Shift giữa nguồn ảnh:** Trên Test, `HAM10000` đạt `60,15%` BalAcc trong khi `BCN` (chiếm `50,1%` Test) đạt `48,32%` BalAcc; ngưỡng `P1` hoạt động lệch giữa hai nguồn (`HAM: Sens 79,89% / Spec 84,19%` vs `BCN: Sens 92,86% / Spec 54,63%`).
+- **Phát hiện ngoài miền (OOD):** Tích hợp `MobileNetV3-Small` + 64 prototypes tập Train để từ chối ảnh không phải ảnh soi da chuẩn.
+- **Giới hạn sử dụng:** Chỉ phục vụ mục đích nghiên cứu học thuật trên ảnh soi da (dermoscopy); **tuyệt đối không sử dụng để chẩn đoán hay thay thế bác sĩ chuyên khoa da liễu**.

@@ -1,9 +1,9 @@
-"""ML13 · D8 and the E2 reference. Run streamlit run app/app.py."""
+"""ML13 · Official D5 (DenseNet-121 Multi-Scale Multi-Task 3-Seed Ensemble) Demo.
+Run: streamlit run app/app.py
+"""
 from __future__ import annotations
 
 import json
-import hashlib
-import os
 import sys
 from pathlib import Path
 
@@ -20,21 +20,19 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.ml13_utils import CLASS_NAMES, MALIGNANT_INDICES, PortableMetadataEncoder
-from src.densenet_multitask import load_model, gradcam
-from src.cnn_models import MultimodalSkinNet, ResNetGradCAM, softmax_np
+from src.densenet_multitask import gradcam, load_d5_ensemble, softmax_np
 
 MODELS_DIR = ROOT / "models"
 TAB_DIR = ROOT / "reports" / "tables"
 FIG_DIR = ROOT / "reports" / "figures"
-D8_PATH = Path(os.getenv("ML13_D8", MODELS_DIR / "v4_densenet_private")) / "checkpoints/D8_densenet121_mt_maskcrop.pt"
-D8_CONFIG = MODELS_DIR / "d8_config.json"
+CONFIG_PATH = MODELS_DIR / "locked_deployment_config.json"
+MODEL_CARD_PATH = ROOT / "reports" / "MODEL_CARD.md"
 
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 
 def _np_to_tensor(arr: np.ndarray) -> torch.Tensor:
-    """Bridge NumPy -> PyTorch safely even when PyTorch is built against NumPy 1.x on NumPy 2.x."""
     arr32 = np.ascontiguousarray(arr, dtype=np.float32)
     try:
         return torch.from_numpy(arr32)
@@ -51,12 +49,12 @@ def _tensor_to_np(t: torch.Tensor) -> np.ndarray:
 
 
 def preprocess_rgb_to_tensor(rgb: np.ndarray) -> torch.Tensor:
-    """Exact Resize(224,224) + ImageNet normalization without torchvision ToTensor NumPy bridge."""
     pil_224 = Image.fromarray(rgb).resize((224, 224), Image.BILINEAR)
     arr = np.asarray(pil_224, dtype=np.float32) / 255.0
     arr = (arr - IMAGENET_MEAN) / IMAGENET_STD
-    chw = np.transpose(arr, (2, 0, 1))  # (3, 224, 224)
+    chw = np.transpose(arr, (2, 0, 1))
     return _np_to_tensor(chw).unsqueeze(0)
+
 
 CLASS_VN = {
     "AK": "Dày sừng quang hóa (Tiền ung thư — Chuyển khám)",
@@ -69,36 +67,19 @@ CLASS_VN = {
     "VASC": "Tổn thương mạch máu (Lành tính)",
 }
 
-st.set_page_config(page_title="ML13 — Skin Lesion Triage Demo", layout="wide")
+st.set_page_config(page_title="ML13 — D5 Skin Lesion Triage Demo", layout="wide")
 
 
 @st.cache_resource
-def load_locked_system(model_name):
-    cfg_path = D8_CONFIG if model_name == "D8" else MODELS_DIR / "locked_deployment_config.json"
-    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+def load_d5_system():
+    cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     meta_enc = PortableMetadataEncoder.from_json(MODELS_DIR / "meta_preprocessor_params.json")
-    meta_dim = meta_enc.dim
-    if model_name == "D8":
-        if cfg["classes"] != CLASS_NAMES or cfg["sha256"] != hashlib.sha256(D8_PATH.read_bytes()).hexdigest():
-            raise ValueError("Checkpoint hoặc thứ tự lớp khác với notebook 04. Hãy chạy lại 04.")
-        nets = {"D8":load_model(D8_PATH, "cpu")}
-        for k, label in zip(["P1","P2","P3","P4"],["Độ nhạy ≥ 90%","Độ nhạy và MEL ≥ 90%","Độ nhạy ≥ 95%","Độ nhạy ≥ 90%, MEL ≥ 95%"]):
-            cfg["policies"][k]["label"] = label + " trên Val"
-    else:
-        m_a1 = MultimodalSkinNet("efficientnet_b0", meta_dim=meta_dim, num_classes=8, use_metadata=False)
-        m_a1.load_state_dict(torch.load(MODELS_DIR / "best_A1_effnet_wloss.pt", map_location="cpu"))
-        m_a1.eval()
+    ckpt_paths = [ROOT / p for p in cfg["checkpoints"]]
+    missing = [str(p) for p in ckpt_paths if not p.exists()]
+    if missing:
+        raise FileNotFoundError(f"Thiếu checkpoint D5: {missing}")
+    nets = load_d5_ensemble(ckpt_paths, device="cpu")
 
-        m_b1 = MultimodalSkinNet("resnet50", meta_dim=meta_dim, num_classes=8, use_metadata=False)
-        m_b1.load_state_dict(torch.load(MODELS_DIR / "best_B1_resnet50_wloss.pt", map_location="cpu"))
-        m_b1.eval()
-
-        m_d1 = MultimodalSkinNet("resnet50", meta_dim=meta_dim, num_classes=8, use_metadata=True)
-        m_d1.load_state_dict(torch.load(MODELS_DIR / "best_D1_multimodal_fusion.pt", map_location="cpu"))
-        m_d1.eval()
-        nets = {"A1":m_a1, "B1":m_b1, "D1":m_d1}
-
-    # Compact MobileNetV3-Small OOD detector (64 train prototypes)
     ood_bundle = None
     ood_path = MODELS_DIR / "ood_mobilenetv3_reference.npz"
     if ood_path.exists():
@@ -112,7 +93,6 @@ def load_locked_system(model_name):
             "val_p01": float(ood_npz["val_p01"]),
             "val_p05": float(ood_npz["val_p05"]),
         }
-
     return cfg, meta_enc, nets, ood_bundle
 
 
@@ -130,54 +110,43 @@ def compute_ood_score(x_img: torch.Tensor, ood_bundle: dict | None) -> tuple[flo
     return sim, "in_domain"
 
 
-def predict_single(rgb: np.ndarray, age: float | None, sex: str, site: str, policy_key: str):
-    """Run selected model with mandatory TTA-4 (matching locked T* & thresholds)."""
-    cfg, meta_enc, nets, ood_bundle = load_locked_system(model_name)
+def predict_d5(rgb: np.ndarray, age: float | None, sex: str, site: str, mode_key: str, policy_key: str):
+    cfg, meta_enc, nets, ood_bundle = load_d5_system()
+    mode_cfg = cfg["modes"][mode_key]
     x_meta = _np_to_tensor(meta_enc.transform_single(age, sex, site)).unsqueeze(0)
-    if model_name == "D8":
-        rgb = cv2.resize(rgb, (224,224), interpolation=cv2.INTER_LINEAR)
-    x_img = preprocess_rgb_to_tensor(rgb)
+    rgb_224 = cv2.resize(rgb, (224, 224), interpolation=cv2.INTER_LINEAR)
+    x_img = preprocess_rgb_to_tensor(rgb_224)
 
     ood_sim, ood_status = compute_ood_score(x_img, ood_bundle)
 
-    def _run_tta4(net, xm):
-        with torch.no_grad():
-            l0 = net(x_img, xm)
-            l1 = net(torch.flip(x_img, dims=[3]), xm)
-            l2 = net(torch.flip(x_img, dims=[2]), xm)
-            l3 = net(torch.flip(x_img, dims=[2, 3]), xm)
-            return _tensor_to_np(0.25 * (l0 + l1 + l2 + l3))
+    views = [x_img, x_img.flip(3), x_img.flip(2), x_img.flip(2, 3)] if mode_cfg["use_tta4"] else [x_img]
+    seed_logits = []
+    with torch.no_grad():
+        for net in nets:
+            v_out = torch.stack([net(v, x_meta)[0] for v in views]).mean(0)
+            seed_logits.append(_tensor_to_np(v_out))
+    logits_raw = np.mean(seed_logits, axis=0)  # (1, 8)
 
-    if model_name == "D8":
-        with torch.no_grad():
-            views = [x_img, x_img.flip(3), x_img.flip(2), x_img.flip(2,3)]
-            logits = _tensor_to_np(torch.stack([nets["D8"](v,x_meta)[0] for v in views]).mean(0))
-    else:
-        w = cfg["ensemble_weights"]
-        logits = (
-            w["A1"] * _run_tta4(nets["A1"], x_meta)
-            + w["B1"] * _run_tta4(nets["B1"], x_meta)
-            + w["D1"] * _run_tta4(nets["D1"], x_meta)
-        )
-    T = float(cfg["temperature"])
-    probs = softmax_np(logits, temperature=T)[0]
-    p_mal = float(probs[MALIGNANT_INDICES].sum())
-    entropy = float(-np.sum(probs * np.log(np.clip(probs, 1e-12, 1.0))))
-    max_p = float(np.max(probs))
-    top_idx = int(np.argmax(probs))
+    # Phan loai 8 lop: ap dung Logit Adjustment tau = 0.20
+    tau = float(cfg["logit_adjustment_tau"])
+    log_prior = np.asarray(cfg["log_prior"], dtype=np.float64)[None, :]
+    top_idx = int(np.argmax(logits_raw - tau * log_prior, axis=1)[0])
 
-    if model_name == "D8":
-        cam_224 = gradcam(nets["D8"], x_img, x_meta, top_idx)
-    else:
-        gcam = ResNetGradCAM(nets["D1"])
-        cam_224 = gcam.generate(x_img, x_meta, target_class=top_idx)
-        gcam.close()
+    # Xac suat hieu chuan & diem chuyen kham tu logits goc (truoc Logit Adjustment)
+    T_star = float(mode_cfg["T_star"])
+    probs_cal = softmax_np(logits_raw, temperature=T_star)[0]
+    p_mal = float(probs_cal[MALIGNANT_INDICES].sum())
+    entropy = float(-np.sum(probs_cal * np.log(np.clip(probs_cal, 1e-12, 1.0))))
+    max_p = float(np.max(probs_cal))
 
-    th = float(cfg["policies"][policy_key]["threshold"])
+    # Grad-CAM tren nhanh DenseNet-121 Multi-Scale (seed 75 dai dien)
+    cam_224 = gradcam(nets[0], x_img, x_meta, top_idx)
+
+    th = float(mode_cfg["policies"][policy_key]["threshold"])
     refer = p_mal >= th
     uncertain = (max_p < 0.40) or (entropy > 1.55)
     return {
-        "probs": probs,
+        "probs": probs_cal,
         "p_mal": p_mal,
         "threshold": th,
         "refer": refer,
@@ -189,33 +158,40 @@ def predict_single(rgb: np.ndarray, age: float | None, sex: str, site: str, poli
         "ood_sim": ood_sim,
         "ood_status": ood_status,
         "ood_p01": None if ood_bundle is None else ood_bundle["val_p01"],
+        "mode_label": mode_cfg["label"],
     }
 
 
-# Sidebar Navigation
-st.sidebar.title("ML13 — Skin Lesion Triage")
+# Sidebar
+st.sidebar.title("ML13 — Mô hình D5 (DenseNet-121)")
 st.sidebar.caption("Nghiên cứu học thuật — KHÔNG thay thế bác sĩ chuyên khoa")
-model_name = st.sidebar.selectbox("Mô hình", ["D8","E2"] if D8_PATH.exists() and D8_CONFIG.exists() else ["E2","D8"])
-if st.session_state.get("last_model") != model_name:
-    for key in ("last_out","last_rgb"):
-        st.session_state.pop(key,None)
-    st.session_state["last_model"] = model_name
-st.sidebar.caption("D8 · DenseNet-121 đa nhiệm" if model_name == "D8" else "E2 · Đối chứng 3 CNN")
+st.sidebar.markdown("**Kiến trúc:** DenseNet-121 Multi-Scale Multi-Task (3 seed: 75, 42, 123 · 22,19M tham số)")
 st.sidebar.caption("Điểm chuyển khám = P(MEL) + P(BCC) + P(SCC) + P(AK)")
-MODEL_CARD_PATH = ROOT / "reports" / ("MODEL_CARD.md" if model_name=="D8" else "MODEL_CARD_E2.md")
-page = st.sidebar.radio(
-    "Chọn trang:",
-    ["1. Phân tích & Khuyến nghị chuyển khám", "2. Giải thích Grad-CAM", "3. Hiệu năng Test & Calibration", "4. Model Card & Giới hạn"],
-)
 
 try:
-    cfg, _, _, _ = load_locked_system(model_name)
+    cfg, _, _, _ = load_d5_system()
 except Exception as exc:
-    st.error(f"Chưa tìm thấy đầy đủ tệp mô hình khóa trong models/: {exc}")
+    st.error(f"Chưa tìm thấy đầy đủ tệp mô hình khóa D5 trong models/: {exc}")
     st.stop()
 
+mode_options = {
+    "fast_single": "Fast Mode (D5 Single · 3 forward · Khuyên dùng Demo)",
+    "accurate_tta4": "Accurate Mode (D5 TTA-4 · 12 forward · Bản khóa báo cáo)",
+}
+mode_key = st.sidebar.selectbox("Chế độ suy luận", list(mode_options.keys()), format_func=lambda k: mode_options[k], index=0)
+
+page = st.sidebar.radio(
+    "Chọn trang:",
+    [
+        "1. Phân tích & Khuyến nghị chuyển khám",
+        "2. Giải thích Grad-CAM",
+        "3. Tiến trình D1–D5 & Hiệu năng Test",
+        "4. Model Card & Giới hạn",
+    ],
+)
+
 if page == "1. Phân tích & Khuyến nghị chuyển khám":
-    st.title(f"{model_name} · Phân loại tổn thương da và sàng lọc chuyển khám")
+    st.title("D5 · Phân loại 8 lớp tổn thương da & Sàng lọc chuyển khám")
     st.warning("Cảnh báo y khoa: Hệ thống chỉ dành cho ảnh **soi da (dermoscopy)** trong phạm vi nghiên cứu, không áp dụng cho ảnh chụp điện thoại thông thường và không thay thế chẩn đoán mô bệnh học.")
 
     col1, col2 = st.columns([1.0, 1.2])
@@ -229,110 +205,91 @@ if page == "1. Phân tích & Khuyến nghị chuyển khám":
             ["Không rõ", "anterior torso", "posterior torso", "lower extremity", "upper extremity", "head/neck", "palms/soles", "oral/genital", "lateral torso"],
             index=0,
         )
-        policy_key = st.selectbox(
-            "Chính sách ngưỡng chuyển khám (đã khóa trên Val)",
-            list(cfg["policies"].keys()),
-        )
-        policy = cfg['policies'][policy_key]
-        st.caption(policy['label'] + ' · t = ' + format(policy['threshold'], '.5f'))
-        st.caption("TTA-4 · Nhiệt độ và ngưỡng chọn trên Validation.")
+        policies = cfg["modes"][mode_key]["policies"]
+        policy_key = st.selectbox("Chính sách ngưỡng chuyển khám (đã khóa trên Val)", list(policies.keys()), index=0)
+        pol = policies[policy_key]
+        st.caption(f"{pol['label']} · t* = {pol['threshold']:.5f}")
+        st.caption(f"T* = {cfg['modes'][mode_key]['T_star']:.4f} · Logit Adjustment tau = {cfg['logit_adjustment_tau']:.2f}")
 
     with col2:
         if up is not None:
-            pil_img = Image.open(up).convert("RGB")
-            rgb = np.array(pil_img)
+            rgb = np.array(Image.open(up).convert("RGB"))
             st.image(rgb, caption="Ảnh soi da đầu vào", width=320)
-            with st.spinner("Đang kiểm tra ảnh, tính xác suất và Grad-CAM…"):
-                out = predict_single(rgb, age, sex, site, policy_key)
+            with st.spinner("Đang kiểm tra OOD, chạy D5 và tính Grad-CAM..."):
+                out = predict_d5(rgb, age, sex, site, mode_key, policy_key)
             st.session_state["last_rgb"] = rgb
             st.session_state["last_out"] = out
 
             if out["ood_status"] in {"unknown", "ood_borderline"}:
-                st.warning("Chưa chắc chắn. Không xác nhận được ảnh thuộc miền soi da. Không đưa ra quyết định chuyển khám.")
+                st.warning("Chưa chắc chắn. Không xác nhận được ảnh thuộc miền soi da chuẩn — cần bác sĩ kiểm tra trực tiếp.")
             elif out["ood_status"] == "ood_reject":
                 st.error(
-                    f"CHƯA CHẮC CHẮN · NGOÀI MIỀN DỮ LIỆU (OOD): Độ tương đồng Cosine = {out['ood_sim']:.3f} "
-                    f"< ngưỡng p1% ảnh soi da ({out['ood_p01']:.3f}). Ảnh có thể KHÔNG phải ảnh soi da chuẩn — "
-                    f"Không đưa ra quyết định trên ảnh này."
+                    f"NGOÀI MIỀN DỮ LIỆU (OOD): Độ tương đồng Cosine = {out['ood_sim']:.3f} "
+                    f"< ngưỡng p1% ảnh soi da ({out['ood_p01']:.3f}). Ảnh có thể không phải ảnh soi da chuẩn."
                 )
             elif out["refer"]:
-                st.error(f"Cờ mô hình: NÊN CHUYỂN KHÁM — Xác suất nhóm ác tính/tiền ung thư = {out['p_mal']*100:.2f}% (ngưỡng t* = {out['threshold']*100:.2f}%)")
+                st.error(f"KHUYẾN NGHỊ CHUYỂN KHÁM — Xác suất nhóm nguy cơ = {out['p_mal']*100:.2f}% (>= ngưỡng t* = {out['threshold']*100:.2f}%)")
             else:
-                st.success(f"Dưới ngưỡng mô hình, không loại trừ bệnh — Xác suất nhóm ác tính/tiền ung thư = {out['p_mal']*100:.2f}% (< ngưỡng t* = {out['threshold']*100:.2f}%)")
-
-            if out["ood_status"] == "ood_borderline":
-                st.warning(f"Lưu ý biên miền dữ liệu (Cosine = {out['ood_sim']:.3f}): Ảnh ít giống phân phối soi da chuẩn ISIC 2019, cần bác sĩ kiểm tra trực tiếp.")
+                st.success(f"DƯỚI NGƯỠNG CHUYỂN KHÁM (không loại trừ bệnh) — Xác suất nhóm nguy cơ = {out['p_mal']*100:.2f}% (< ngưỡng t* = {out['threshold']*100:.2f}%)")
 
             if out["uncertain"]:
-                st.warning(f"Cảnh báo độ bất định cao (Max Prob = {out['max_p']*100:.1f}%, Entropy = {out['entropy']:.2f}): Cần bác sĩ kiểm tra trực tiếp hoặc chụp lại ảnh soi da chuẩn.")
+                st.warning(f"Độ bất định cao (Max Prob = {out['max_p']*100:.1f}%, Entropy = {out['entropy']:.2f}): Cần bác sĩ chuyên khoa kiểm tra trực tiếp.")
 
+            st.info(f"Nhãn phân loại chính (sau Logit Adjustment tau = 0,20): **{CLASS_NAMES[out['top_idx']]}** — {CLASS_VN[CLASS_NAMES[out['top_idx']]]}")
             order = np.argsort(out["probs"])[::-1]
             top3 = pd.DataFrame([
-                {"Lớp": CLASS_NAMES[i], "Diễn giải": CLASS_VN[CLASS_NAMES[i]], "Xác suất (%)": round(float(out["probs"][i]) * 100, 2)}
+                {"Lớp": CLASS_NAMES[i], "Diễn giải": CLASS_VN[CLASS_NAMES[i]], "Xác suất hiệu chuẩn (%)": round(float(out["probs"][i]) * 100, 2)}
                 for i in order[:3]
             ])
-            st.subheader("Top 3 lớp dự đoán (đã hiệu chuẩn Temperature Scaling)")
+            st.subheader("Top 3 lớp theo xác suất đã hiệu chuẩn (Temperature Scaling)")
             st.table(top3)
         else:
             st.info("Hãy tải lên 1 ảnh soi da ở cột bên trái để xem dự đoán và bản đồ nhiệt Grad-CAM.")
 
 elif page == "2. Giải thích Grad-CAM":
-    st.title(f"{model_name} · Grad-CAM")
-    st.caption("D8 dùng bản đồ đặc trưng cuối của DenseNet-121 trên ảnh không lật. Bản đồ giải thích lớp dự đoán, không phải mặt nạ." if model_name=="D8" else "E2 hiển thị nhánh ResNet-50 D1, trọng số 50%.")
+    st.title("D5 · Giải thích trực quan Grad-CAM (DenseNet-121 Multi-Scale)")
+    st.caption("Grad-CAM được tính từ bản đồ đặc trưng sau lớp norm5 (DenseBlock 4) của nhánh DenseNet-121 Multi-Scale.")
     if "last_out" not in st.session_state:
-        st.info("Vui lòng tải ảnh ở Trang 1 trước, hoặc xem biểu đồ phân tích 30 ca sai dưới đây.")
+        st.info("Vui lòng tải ảnh ở Trang 1 trước để xem Grad-CAM tương ứng.")
     else:
         rgb = cv2.resize(st.session_state["last_rgb"], (224, 224))
         cam = st.session_state["last_out"]["cam_224"]
-        heat = cv2.applyColorMap(np.uint8(255 * cam), cv2.COLORMAP_JET)
-        heat = cv2.cvtColor(heat, cv2.COLOR_BGR2RGB)
+        heat = cv2.cvtColor(cv2.applyColorMap(np.uint8(255 * cam), cv2.COLORMAP_JET), cv2.COLOR_BGR2RGB)
         overlay = np.clip(0.58 * rgb + 0.42 * heat, 0, 255).astype(np.uint8)
         c1, c2 = st.columns(2)
         c1.image(rgb, caption="Ảnh soi da 224x224")
-        c2.image(overlay, caption=f"Grad-CAM ({model_name}, lớp dự đoán: {CLASS_NAMES[st.session_state['last_out']['top_idx']]})")
+        c2.image(overlay, caption=f"Grad-CAM D5 (lớp dự đoán: {CLASS_NAMES[st.session_state['last_out']['top_idx']]})")
 
-    if model_name=="D8":
-        for i in range(1,4):
-            fp=TAB_DIR/"d8"/f"gradcam_{i}.jpg"
-            if fp.exists(): st.image(str(fp))
-    else:
-        fp=FIG_DIR/"f10_gradcam_error_analysis.png"
-        if fp.exists(): st.image(str(fp))
+elif page == "3. Tiến trình D1–D5 & Hiệu năng Test":
+    st.title("Tiến trình D1 → D5 & Đánh giá chính thức trên Test (n = 2.575)")
+    tables = [
+        ("Phân rã tham số 5 mô hình D1 → D5", "t03_d1_d5_param_breakdown.csv"),
+        ("Kết quả Validation 5 mô hình D1 → D5 (n = 2.448)", "t03_d1_d5_validation_summary.csv"),
+        ("Kết quả Test D5: Accurate vs Fast vs Stress Test thiếu Metadata", "t04_d5_test_modes_and_stress.csv"),
+        ("Đối chiếu tiến trình D1 → D5 trên tập Test (n = 2.575)", "t04_d1_d5_test_comparison.csv"),
+        ("Bootstrap 2.000 lần theo lesion_id (95% CI)", "t04_d5_test_bootstrap_ci.csv"),
+        ("Chi tiết 8 lớp trên Test (D5 Accurate)", "t04e_d5_test_per_class.csv"),
+        ("4 chính sách chuyển khám P1–P4 trên Test", "t04b_d5_test_policies.csv"),
+        ("Phân tích Domain Shift theo nguồn ảnh trên Test", "t04c_d5_test_domain_shift.csv"),
+    ]
+    for title, fname in tables:
+        p = TAB_DIR / fname
+        if p.exists():
+            st.subheader(title)
+            st.dataframe(pd.read_csv(p).round(4), use_container_width=True)
 
-elif page == "3. Hiệu năng Test & Calibration":
-    st.title(f"{model_name} · Test và hiệu chỉnh xác suất")
-    if model_name=="D8":
-        st.caption("P1 dùng tổng xác suất bốn lớp nguy cơ. Các biến thể dùng chung tập Test.")
-        for name, title in [("comparison","So với E2"),("bootstrap","Khoảng tin cậy 95%"),("classes","Kết quả 8 lớp"),
-                ("policies","Ngưỡng chuyển khám"),("modes","Sum, Head và Blend"),("calibration","Hiệu chỉnh trên Val"),
-                ("metadata","Thiếu metadata"),("sources","Nguồn ảnh"),("raw_pairs","Ảnh gốc")]:
-            fp=TAB_DIR/"d8"/(name+".csv")
-            if fp.exists():
-                st.subheader(title)
-                st.dataframe(pd.read_csv(fp).round(5),use_container_width=True)
-    else:
-        for title, fname in [
-            ("Bootstrap 95% CI theo lesion_id (2,000 lần) trên Test", "t04_test_bootstrap_ci.csv"),
-            ("ROC-AUC, Recall & F1 từng lớp trên Test (8 lớp One-vs-Rest)", "t04e_test_per_class_auc.csv"),
-            ("So sánh 4 Chính sách Ngưỡng Chuyển khám trên Test", "t04b_test_policies.csv"),
-            ("Đánh giá Domain Shift theo Nguồn ảnh trên Test", "t04c_test_domain_shift.csv"),
-            ("Thực nghiệm hậu kiểm Logit Adjustment (chọn tau trên Val)", "t04f_logit_adjustment_ablation.csv"),
-            ("Phản thực Metadata & Độ bền khi thiếu Metadata (2,575 ảnh Test)", "t04g_counterfactual_metadata_test.csv"),
-            ("Kiểm định định lượng bộ phát hiện OOD cố định (100 ảnh OOD)", "t04h_ood_quantitative_audit.csv"),
-            ("Thí nghiệm điểm thưởng: Ảnh gốc ISIC 2019 chưa tiền xử lý vs Ảnh tiền xử lý (280 cặp)", "t04i_raw_vs_preprocessed_test.csv"),
-        ]:
-            p = TAB_DIR / fname
-            if p.exists():
-                st.subheader(title)
-                st.dataframe(pd.read_csv(p), use_container_width=True)
-        for fig_name in ["f08_calibration_reliability.png", "f09_test_cm_and_bootstrap.png", "f11_counterfactual_and_ood_audit.png", "f12_raw_vs_preprocessed_audit.png"]:
-            fp = FIG_DIR / fig_name
-            if fp.exists():
-                st.image(str(fp))
-
+    for fig_name in [
+        "f07_densenet_d5_architecture.png",
+        "f07b_d1_d5_progression_val.png",
+        "f08_d5_calibration_reliability.png",
+        "f09_d5_test_cm_8x8_2x2.png",
+    ]:
+        fp = FIG_DIR / fig_name
+        if fp.exists():
+            st.image(str(fp))
 
 elif page == "4. Model Card & Giới hạn":
-    st.title("Model Card & Giới hạn sử dụng lâm sàng")
+    st.title("Model Card & Giới hạn sử dụng lâm sàng (D5)")
     if MODEL_CARD_PATH.exists():
         st.markdown(MODEL_CARD_PATH.read_text(encoding="utf-8"))
     else:

@@ -1,34 +1,19 @@
-# ML13 · Nhật ký tiến độ
-**Nguyễn Văn Phú Quang · 2451267575 · Lê Quang Huy · 2451267572**
-[README](README.md) · [Báo cáo Tuần 1–3](reports/Bao_cao_ML13_Tuan1_den_Tuan3.docx) · [Slide Tuần 3](reports/Slide_ML13_Tuan3.pptx) · [Model Card](reports/MODEL_CARD.md) · [Kiến trúc và log D1–D8](notebooks/03c_densenet_multiscale_multitask.ipynb)
+# Nhật ký Tiến độ Đồ án ML13 — Skin Lesion Classification (`DenseNet-121` · `D1 → D5`)
 
-## Nội dung báo cáo tuần 1–3
+- **Thành viên:** Nguyễn Văn Phú Quang (`2451267575`) & Lê Quang Huy (`2451267572`) — Lớp `S27-66TTNT`.
+- **Kho mã nguồn:** https://github.com/pquang0407/ml13-skin-lesion-classification
+- **Google Slides (9 slide đồng bộ `D1–D5`):** https://docs.google.com/presentation/d/19o9cuhzy_Wu52kINvuAKCbEdnXNT08EnJEPNv4fPM2A/edit
 
-| Tuần | Câu hỏi | Minh chứng có thể mở khi báo cáo |
-|---|---|---|
-| 1 · Dữ liệu | Vì sao không chia ngẫu nhiên từng ảnh? | [01](notebooks/01_eda_and_plan.ipynb) · phân bố theo nguồn, 10 ảnh mỗi lớp, nhiều ảnh cùng tổn thương, ảnh minh họa và embedding |
-| 2 · Đặc trưng | Metadata, vùng cắt và ảnh đầy đủ đóng góp gì? | [02](notebooks/02_baselines_and_features.ipynb) · baseline, ROI, bảng tham số, [thí nghiệm leakage](reports/tables/t02c_leakage_experiment.csv) |
-| 3 · Mô hình | Một backbone có thể phục vụ hai nhiệm vụ tới mức nào? | [03](notebooks/03_cnn_finetuning.ipynb) · hai kiến trúc CNN, [03c](notebooks/03c_densenet_multiscale_multitask.ipynb) · D1–D8, loss đa nhiệm và ma trận 2 × 2 |
-
-**Số cần nhớ.** Trong 5-fold Train, chia theo ảnh cho 54,21% Balanced Accuracy, chia theo tổn thương cho 48,38%. Với D8, 276.585 tham số học ở giai đoạn đầu và 7.230.441 sau khi mở backbone. D8 nhỏ hơn E2 43.839.627 tham số (giảm 85,84%). Tổng ngân sách huấn luyện ghi nhận của 2 nhánh CNN chính là 15 lượt trong 321,70 phút (74,86 phút ở 03; 246,84 phút ở 03c). Sự khác biệt về kích thước chưa xác nhận thời gian chạy.
-
-## Đối chiếu bảy bước trong đề ML13
-
-| Bước | Đã thực hiện | Nơi kiểm tra |
-|---|---|---|
-| 1 · EDA | Thống kê lớp, split và nguồn, điều tra tín hiệu liên quan thiết bị, nhận xét MEL/NV/BKL | 01 |
-| 2 · Tiền xử lý | Giữ split, kiểm tra giao mã, fit metadata trên Train, chuẩn hóa ImageNet, so sánh weighted loss và sampler | 02, 03, 03c |
-| 3 · Đặc trưng | Metadata, Logistic trên embedding, kết hợp ảnh và dữ liệu bảng, đối chứng cắt ROI | 02 |
-| 4 · Phát triển | EfficientNet-B0, ResNet-50 và DenseNet-121, hai giai đoạn, early stopping theo BalAcc, ngân sách, TTA-4 | [Log CNN](reports/tables/t03_cnn_runs_log.csv), [log DenseNet](reports/tables/d8/validation_runs.csv) |
-| 5 · Đánh giá | Calibration, ngưỡng Sum trên Val, BalAcc, Macro-F1, ROC-AUC, ma trận, bootstrap, nguồn ảnh | [04](notebooks/04_calibration_test_and_xai.ipynb) và [bảng D8](reports/tables/d8) |
-| 6 · Ứng dụng | D8 và E2 dùng checkpoint riêng, metadata tùy chọn, top 3, cảnh báo OOD, Grad-CAM | [Streamlit](app/app.py) |
-| 7 · Kết luận | 30 ca sai ở các cụm khác nhau, ưu tiên MEL → NV/BKL, đo vùng chú ý, giới hạn màu da và nguồn | [30 ca](reports/tables/d8/errors30.csv), [Model Card](reports/MODEL_CARD.md) |
-
-## Quyết định và giới hạn
-
-- Giữ E2 và [04b](notebooks/04b_E2_reference.ipynb) làm mốc đối chứng. D8 là phương án CNN đơn đang nghiên cứu. Không kết luận D8 thắng mọi thước đo.
-- Đề yêu cầu Sum. Head và Blend chỉ bổ sung. Cấu hình CPU dùng ngưỡng 0,280358 từ Val. Kết quả CPU và bản Colab dùng ngưỡng 0,28076 được tách biệt trong Model Card.
-- Balanced Accuracy chưa đạt mốc kỳ vọng 65%. Độ nhạy P1 đạt 90% trên Val và dưới 90% trên Test. Tập Test đã được xem ở nhiều giai đoạn. Nghiên cứu tiếp theo cần giới hạn lựa chọn trong Train và Val, kiểm chứng độc lập trước khi kết luận về khả năng tổng quát.
-- Hướng mở rộng đã chọn là thử ảnh gốc. Mask dùng để hướng dẫn augmentation, không phải mô hình phân đoạn U-Net.
-- Cần rà soát bằng mắt dấu hiệu thước đo, mực hay lông trên các ca sai. Không suy diễn nguyên nhân từ heatmap hoặc độ nét đơn lẻ.
-- Trước khi nộp cuối kỳ, kiểm tra đủ báo cáo cuối, slide, mã nguồn, hướng dẫn dữ liệu, notebook, checkpoint có quyền truy cập, ứng dụng và README. Không coi checkpoint trong máy là tệp đã phát hành trên GitHub.
+## Các mốc đã hoàn thành
+1. **Tuần 1 — Thiết lập hệ thống & Dữ liệu (`data/`, `src/ml13_utils.py`):**
+   - Tải và xác minh `25.331` ảnh ISIC 2019 (`Train 20.308 / Val 2.448 / Test 2.575`), giao nhau `lesion_id = 0`.
+2. **Tuần 2 — EDA & Kế hoạch tiền xử lý (`notebooks/01_eda_and_plan.ipynb`):**
+   - Phân tích mất cân bằng lớp (`53,9x`), dHash 64-bit, dữ liệu thiếu theo nguồn, 41% ảnh `BCN` có 4 góc đen, t-SNE & 5-NN phát hiện Shortcut Learning theo nguồn ảnh.
+3. **Tuần 3 — Baseline, Leakage 5-Fold & 5 cấu hình thuần `DenseNet-121` (`notebooks/02_baselines_and_features.ipynb`, `notebooks/03_cnn_finetuning.ipynb`):**
+   - 6 Baseline (`B1–B4`, mạnh nhất `B4: BalAcc 52,95%, Macro-F1 41,66%, Spec@90 62,41%`) và thí nghiệm Leakage 5-Fold (`+5,83` điểm % khi chia ngẫu nhiên).
+   - Chốt hệ thống thuần nhất **5 mô hình `DenseNet-121`**: `D1` (`7,23M`, Val `62,15%`), `D2` (`7,23M`, `61,88%`), `D3` (`7,40M`, `61,62%`), `D4` (`7,40M`, `63,71% / 66,57% LA`), **`D5`** (`22,19M`, Ensemble 3 seed `75, 42, 123`, `tau = 0,20`: **Val `68,49%` BalAcc, `61,48%` Macro-F1, `79,80%` Spec@90**).
+   - Xóa bỏ toàn bộ nhánh dư thừa (`E1`, `E2`, ResNet-50, EfficientNet-B0, ConvNeXt, `03b`, `03c`, `04b`).
+4. **Tuần 4 — Hiệu chuẩn, Đánh giá Test, XAI & Ứng dụng Demo (`notebooks/04_calibration_test_and_xai.ipynb`, `app/app.py`):**
+   - Temperature Scaling: `Val ECE 10,96% -> 1,33%` (`D5 Accurate`), `10,09% -> 1,77%` (`D5 Fast`).
+   - Test (`n = 2.575`, Bootstrap 2.000x): **`D5 Accurate`** (`Acc 69,75%`, `BalAcc 56,08%`, `Macro-F1 49,40%`, `Sens P1 89,16%`, `Spec P1 73,14%`, `253,34 ms`) và **`D5 Fast`** (`Acc 69,32%`, `BalAcc 56,45%`, `Sens P1 90,30%`, `Sens MEL 85,71%`, `62,81 ms`).
+   - Đồng bộ toàn bộ: `app/app.py` (2 chế độ `Fast` mặc định + `Accurate`, Grad-CAM, OOD), `reports/Bao_cao_ML13_Tuan1_den_Tuan3.docx`, `reports/Slide_ML13_Tuan3.pptx`, `reports/MODEL_CARD.md`, `README.md`, và `12/12` unit test PASS.

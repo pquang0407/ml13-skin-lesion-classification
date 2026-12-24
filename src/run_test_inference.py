@@ -1,104 +1,98 @@
-"""Reproducible Test TTA-4 Logits Inference Script for ML13 (ISIC 2019).
+"""Reproducible Test-set inference script for ML13 official model D5
+(DenseNet-121 Multi-Scale Multi-Task 3-Seed Ensemble: D4_s75 + D4_s42 + D4_s123).
 
-Loads the 3 locked checkpoints (A1 EfficientNet-B0, B1 ResNet-50, D1 Multimodal ResNet-50)
-and portable JSON metadata encoder (models/meta_preprocessor_params.json), runs 4-view TTA
-on the official Test split (2,575 images), and saves models/test_logits_A1_B1_D1_tta4.npz.
-
-Usage:
-    python src/run_test_inference.py --archive_dir ../archive --batch_size 64
+Runs Fast Mode (Single view, 3 forward/img), Accurate Mode (TTA-4, 12 forward/img),
+and Missing-Metadata Stress Test (All_Unknown, TTA-4), saving compressed logits to
+models/densenet_d1_d5/logits/test_logits_D5_full_and_unk.npz.
 """
-
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
+import sys
+import time
 
-import cv2
 import numpy as np
 import torch
-from torch.utils.data import DataLoader, Dataset
-from torchvision import transforms
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.ml13_utils import PortableMetadataEncoder, load_isic_metadata
-from src.cnn_models import MultimodalSkinNet
-
-VAL_TF = transforms.Compose([
-    transforms.ToPILImage(),
-    transforms.Resize((224, 224)),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
-])
+from src.densenet_multitask import image_tensor, load_model, prepare, tensor
 
 
-class TestSkinDataset(Dataset):
-    def __init__(self, df, archive_dir: Path, x_meta: np.ndarray):
-        self.paths = [archive_dir / p for p in df["image_path"].tolist()]
-        self.x_meta = x_meta.astype(np.float32)
+@torch.inference_mode()
+def infer_single_seed(net, paths, meta_full, device, batch_size=32):
+    cls_single, cls_tta4, cls_unk_tta4, risk_tta4 = [], [], [], []
+    for i in range(0, len(paths), batch_size):
+        x = image_tensor(paths[i : i + batch_size], device)
+        m = tensor(meta_full[i : i + batch_size]).to(device)
+        m_unk = net.unk_meta_vec.unsqueeze(0).expand_as(m)
 
-    def __len__(self) -> int:
-        return len(self.paths)
+        lc0, _ = net(x, m)
+        cls_single.append(lc0.cpu().numpy())
 
-    def __getitem__(self, idx: int):
-        bgr = cv2.imread(str(self.paths[idx]))
-        rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-        return VAL_TF(rgb), torch.from_numpy(self.x_meta[idx])
+        views_c, views_r, views_u = [], [], []
+        for dims in ((), (3,), (2,), (2, 3)):
+            xv = x.flip(dims) if dims else x
+            lc, lr = net(xv, m)
+            lu, _ = net(xv, m_unk)
+            views_c.append(lc)
+            views_r.append(lr)
+            views_u.append(lu)
+        cls_tta4.append(torch.stack(views_c).mean(0).cpu().numpy())
+        risk_tta4.append(torch.stack(views_r).mean(0).cpu().numpy())
+        cls_unk_tta4.append(torch.stack(views_u).mean(0).cpu().numpy())
+
+    return (
+        np.concatenate(cls_single, axis=0),
+        np.concatenate(cls_tta4, axis=0),
+        np.concatenate(cls_unk_tta4, axis=0),
+        np.concatenate(risk_tta4, axis=0),
+    )
 
 
-@torch.no_grad()
-def predict_tta4(model: torch.nn.Module, loader: DataLoader, device: torch.device) -> np.ndarray:
-    model.eval()
-    chunks = []
-    for x_img, x_meta in loader:
-        x_img = x_img.to(device)
-        x_meta = x_meta.to(device)
-        l0 = model(x_img, x_meta)
-        l1 = model(torch.flip(x_img, dims=[3]), x_meta)
-        l2 = model(torch.flip(x_img, dims=[2]), x_meta)
-        l3 = model(torch.flip(x_img, dims=[2, 3]), x_meta)
-        chunks.append((0.25 * (l0 + l1 + l2 + l3)).cpu().numpy())
-    return np.concatenate(chunks, axis=0).astype(np.float32)
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--archive_dir", type=str, default="../archive")
-    parser.add_argument("--models_dir", type=str, default="models")
-    parser.add_argument("--batch_size", type=int, default=64)
+def main():
+    parser = argparse.ArgumentParser(description="Run D5 (3-seed DenseNet-121) test inference.")
+    parser.add_argument("--archive-dir", type=Path, default=ROOT.parent / "archive")
+    parser.add_argument("--ckpt-dir", type=Path, default=ROOT / "models" / "densenet_d1_d5" / "checkpoints")
+    parser.add_argument("--out-npz", type=Path, default=ROOT / "models" / "densenet_d1_d5" / "logits" / "test_logits_D5_full_and_unk.npz")
+    parser.add_argument("--batch-size", type=int, default=32)
     args = parser.parse_args()
 
-    archive_dir = Path(args.archive_dir)
-    models_dir = Path(args.models_dir)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"[INFO] Running Test TTA-4 inference on {device} ...")
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    _, df_te, encode = prepare(args.archive_dir)
+    paths = [args.archive_dir / p for p in df_te["image_path"].tolist()]
+    meta_full = encode(df_te)
 
-    df_all = load_isic_metadata(archive_dir)
-    df_te = df_all[df_all["split"] == "test"].reset_index(drop=True)
-    enc = PortableMetadataEncoder.from_json(models_dir / "meta_preprocessor_params.json")
-    x_meta_te = enc.transform_df(df_te)
+    seed_files = ["D4_s75.pt", "D4_s42.pt", "D4_s123.pt"]
+    t0 = time.time()
+    zs_list, zt_list, zu_list, rt_list = [], [], [], []
+    for fname in seed_files:
+        ckpt_p = args.ckpt_dir / fname
+        assert ckpt_p.exists(), f"Missing checkpoint: {ckpt_p}"
+        print(f"[D5 TEST INFER] Loading {ckpt_p.name} on {device}...", flush=True)
+        net = load_model(ckpt_p, device, use_multiscale=True)
+        zs, zt, zu, rt = infer_single_seed(net, paths, meta_full, device, batch_size=args.batch_size)
+        zs_list.append(zs)
+        zt_list.append(zt)
+        zu_list.append(zu)
+        rt_list.append(rt)
+        del net
+        if device == "cuda":
+            torch.cuda.empty_cache()
 
-    ds = TestSkinDataset(df_te, archive_dir, x_meta_te)
-    loader = DataLoader(ds, batch_size=args.batch_size, shuffle=False, num_workers=0)
-
-    specs = [
-        ("logits_A1", "efficientnet_b0", False, "best_A1_effnet_wloss.pt"),
-        ("logits_B1", "resnet50", False, "best_B1_resnet50_wloss.pt"),
-        ("logits_D1", "resnet50", True, "best_D1_multimodal_fusion.pt"),
-    ]
-    out = {"y_test": df_te["y"].to_numpy().astype(np.int64)}
-    for key, arch, use_meta, ckpt in specs:
-        net = MultimodalSkinNet(arch, meta_dim=enc.dim, num_classes=8, use_metadata=use_meta).to(device)
-        net.load_state_dict(torch.load(models_dir / ckpt, map_location=device))
-        out[key] = predict_tta4(net, loader, device)
-        print(f"  [DONE] {key}: {out[key].shape}")
-
-    out_path = models_dir / "test_logits_A1_B1_D1_tta4.npz"
-    np.savez_compressed(out_path, **out)
-    print(f"[SAVED] {out_path}")
+    args.out_npz.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        args.out_npz,
+        cls_single=np.mean(zs_list, axis=0).astype(np.float32),
+        cls_tta4=np.mean(zt_list, axis=0).astype(np.float32),
+        cls_unk_tta4=np.mean(zu_list, axis=0).astype(np.float32),
+        risk_tta4=np.mean(rt_list, axis=0).astype(np.float32),
+        cls_tta4_per_seed=np.stack(zt_list, axis=0).astype(np.float32),
+    )
+    print(f"[SAVED] {args.out_npz} ({(time.time() - t0)/60:.2f} min)")
 
 
 if __name__ == "__main__":
