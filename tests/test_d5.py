@@ -71,3 +71,25 @@ def test_d4_forward_and_multiscale_gradcam():
     assert lc.shape == (1, 8) and lr.shape == (1,)
     cam = mt.gradcam(net, img, mt.tensor(meta), int(lc.argmax(1).item()))
     assert cam.shape == (224, 224) and 0.0 <= cam.min() <= cam.max() <= 1.0
+
+
+@pytest.mark.skipif(not (DATA / "labels.csv").exists(), reason="Requires local ISIC archive")
+def test_training_dataset_forward_loss_backward_step():
+    from torch import nn
+    from torch.utils.data import DataLoader
+    from src.train_densenet import SkinMTDataset
+
+    torch.set_num_threads(2)
+    val, _, encode = mt.prepare(DATA)
+    sub = val.iloc[:4].reset_index(drop=True)
+    ds = SkinMTDataset(sub, encode(sub), DATA, is_train=True, use_mask_crop=True)
+    x_img, x_meta, y_c, y_m = next(iter(DataLoader(ds, batch_size=2, shuffle=False)))
+    net = mt.DenseNetMultiScaleMultiTask(use_metadata=True, use_multiscale=True, use_multitask=True, pretrained=False)
+    net.set_backbone_trainable(False)
+    opt = torch.optim.AdamW([p for p in net.parameters() if p.requires_grad], lr=1e-3)
+    lc, lr = net(x_img, x_meta)
+    loss = nn.CrossEntropyLoss(label_smoothing=0.05)(lc, y_c) + 0.3 * nn.BCEWithLogitsLoss()(lr, y_m.float())
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+    assert torch.isfinite(loss).item() and lc.shape == (2, 8) and lr.shape == (2,)

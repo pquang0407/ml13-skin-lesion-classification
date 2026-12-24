@@ -41,7 +41,7 @@ Toàn bộ phần Học sâu tập trung thuần nhất trên một họ kiến 
 - `src/densenet_multitask.py`, `src/ml13_utils.py`, `src/run_test_inference.py` — Mã nguồn cốt lõi.
 - `reports/Bao_cao_ML13_Tuan1_den_Tuan3.docx`, `reports/Slide_ML13_Tuan3.pptx`, `reports/MODEL_CARD.md` — Báo cáo, Slide & Model Card.
 
-## 4. Hướng dẫn cài đặt, tải dữ liệu & trọng số đã huấn luyện (Tái lập 100%)
+## 4. Hướng dẫn cài đặt, tải dữ liệu & tái lập
 
 ### 4.1. Cài đặt môi trường & Tải dữ liệu Kaggle
 ```bash
@@ -51,7 +51,7 @@ python data/verify_dataset.py
 ```
 
 ### 4.2. Tải 3 checkpoint đã huấn luyện của `D5` (không lưu trực tiếp trên Git do dung lượng)
-- **Thư mục Google Drive chứa trọng số chính thức (`28,8 MB` / tệp, tổng `86,4 MB`):**
+- **Thư mục Google Drive chứa trọng số chính thức (`~30,2 MB` / tệp, tổng `90,68 MB` / `86,48 MiB`):**
   https://drive.google.com/drive/folders/1x-ZnzauuqPRwh0HuDmcPufV-6we_4zNH
 - Tải 3 tệp sau và đặt vào đúng thư mục `models/densenet_d1_d5/checkpoints/` với tên chuẩn hóa:
   - `D14_D6_densenet121_wce_ls005_s75.pt` -> `models/densenet_d1_d5/checkpoints/D4_s75.pt`
@@ -60,12 +60,15 @@ python data/verify_dataset.py
 
 ### 4.3. Huấn luyện lại, Kiểm thử & Chạy ứng dụng Demo
 ```bash
-# Kiểm thử tự động (12 unit test)
+# Kiểm thử tự động (13 unit test — bao gồm forward, Grad-CAM và 1 bước train/backward)
 pytest tests/
 
-# Tái lập huấn luyện 2 giai đoạn D1 -> D5 (bật RUN_TRAINING = True trong notebooks/03_cnn_finetuning.ipynb hoặc gọi src/train_densenet.py)
+# Tái lập huấn luyện 2 giai đoạn D1 -> D5: mở notebooks/03_cnn_finetuning.ipynb và đặt RUN_TRAINING = True
 # Tái lập suy luận tập Test cho D5:
 python src/run_test_inference.py
+
+# Tái lập bảng & lưới Grad-CAM 30 ca lỗi của D5:
+python src/audit_d5_errors.py
 
 # Chạy ứng dụng Demo Streamlit (mặc định D5 Fast Mode · tùy chọn D5 Accurate Mode)
 streamlit run app/app.py

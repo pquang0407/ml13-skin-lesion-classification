@@ -19,7 +19,7 @@ import cv2
 import numpy as np
 import pandas as pd
 import torch
-from PIL import Image
+from PIL import Image, ImageEnhance
 from sklearn.metrics import balanced_accuracy_score, f1_score, roc_auc_score
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
@@ -32,8 +32,24 @@ from src.densenet_multitask import (
     softmax_np,
 )
 
-IMAGENET_MEAN = [0.485, 0.456, 0.406]
-IMAGENET_STD = [0.229, 0.224, 0.225]
+IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+
+
+def _np_to_tensor(arr: np.ndarray) -> torch.Tensor:
+    arr32 = np.ascontiguousarray(arr, dtype=np.float32)
+    try:
+        return torch.from_numpy(arr32)
+    except RuntimeError:
+        return torch.tensor(arr32.tolist(), dtype=torch.float32)
+
+
+def _tensor_to_np(t: torch.Tensor) -> np.ndarray:
+    t_cpu = t.detach().cpu()
+    try:
+        return t_cpu.numpy()
+    except RuntimeError:
+        return np.asarray(t_cpu.tolist(), dtype=np.float32)
 
 
 def seed_everything(seed: int = 75) -> None:
@@ -93,8 +109,14 @@ class SkinMTDataset(Dataset):
         self.is_train = is_train
         self.use_mask_crop = use_mask_crop
         self.std_crop = transforms.RandomResizedCrop(224, scale=(0.82, 1.0))
-        self.jitter = transforms.ColorJitter(brightness=0.12, contrast=0.12, saturation=0.10, hue=0.02)
-        self.to_tensor = transforms.Compose([transforms.ToTensor(), transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD)])
+
+    @staticmethod
+    def _safe_color_jitter(pil_img: Image.Image) -> Image.Image:
+        """NumPy 1.x & 2.x safe brightness/contrast/saturation jitter."""
+        pil_img = ImageEnhance.Brightness(pil_img).enhance(random.uniform(0.88, 1.12))
+        pil_img = ImageEnhance.Contrast(pil_img).enhance(random.uniform(0.88, 1.12))
+        pil_img = ImageEnhance.Color(pil_img).enhance(random.uniform(0.90, 1.10))
+        return pil_img
 
     def __len__(self) -> int:
         return len(self.img_paths)
@@ -116,10 +138,13 @@ class SkinMTDataset(Dataset):
                 pil = pil.transpose(Image.FLIP_LEFT_RIGHT)
             if random.random() < 0.5:
                 pil = pil.transpose(Image.FLIP_TOP_BOTTOM)
-            pil = self.jitter(pil)
+            pil = self._safe_color_jitter(pil)
+            arr = np.asarray(pil, dtype=np.float32) / 255.0
         else:
-            pil = Image.fromarray(cv2.resize(rgb, (224, 224), interpolation=cv2.INTER_LINEAR))
-        return self.to_tensor(pil), torch.from_numpy(self.x_meta[idx]), int(self.y_cls[idx]), float(self.y_mal[idx])
+            arr = cv2.resize(rgb, (224, 224), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255.0
+        arr = (arr - IMAGENET_MEAN) / IMAGENET_STD
+        x_img = _np_to_tensor(np.transpose(arr, (2, 0, 1)))
+        return x_img, _np_to_tensor(self.x_meta[idx]), int(self.y_cls[idx]), float(self.y_mal[idx])
 
 
 @torch.no_grad()
@@ -137,9 +162,9 @@ def predict_loader(model: nn.Module, loader: DataLoader, device: torch.device, u
                 v_cls.append(lc)
                 if lr is not None:
                     v_risk.append(lr)
-        cls_list.append(torch.stack(v_cls).mean(0).float().cpu().numpy())
+        cls_list.append(_tensor_to_np(torch.stack(v_cls).mean(0).float()))
         if v_risk:
-            risk_list.append(torch.stack(v_risk).mean(0).float().cpu().numpy())
+            risk_list.append(_tensor_to_np(torch.stack(v_risk).mean(0).float()))
     return np.concatenate(cls_list, axis=0), (np.concatenate(risk_list, axis=0) if risk_list else None)
 
 
