@@ -49,8 +49,8 @@ def _tensor_to_np(t: torch.Tensor) -> np.ndarray:
 
 
 def preprocess_rgb_to_tensor(rgb: np.ndarray) -> torch.Tensor:
-    pil_224 = Image.fromarray(rgb).resize((224, 224), Image.BILINEAR)
-    arr = np.asarray(pil_224, dtype=np.float32) / 255.0
+    rgb_224 = rgb if rgb.shape[:2] == (224, 224) else cv2.resize(rgb, (224, 224), interpolation=cv2.INTER_LINEAR)
+    arr = np.asarray(rgb_224, dtype=np.float32) / 255.0
     arr = (arr - IMAGENET_MEAN) / IMAGENET_STD
     chw = np.transpose(arr, (2, 0, 1))
     return _np_to_tensor(chw).unsqueeze(0)
@@ -235,7 +235,14 @@ if page == "1. Phân tích & Khuyến nghị chuyển khám":
             if out["uncertain"]:
                 st.warning(f"Độ bất định cao (Max Prob = {out['max_p']*100:.1f}%, Entropy = {out['entropy']:.2f}): Cần bác sĩ chuyên khoa kiểm tra trực tiếp.")
 
-            st.info(f"Nhãn phân loại chính (sau Logit Adjustment tau = 0,20): **{CLASS_NAMES[out['top_idx']]}** — {CLASS_VN[CLASS_NAMES[out['top_idx']]]}")
+            st.info(
+                f"Nhãn phân loại chính (sau Logit Adjustment tau = 0,20): **{CLASS_NAMES[out['top_idx']]}** — {CLASS_VN[CLASS_NAMES[out['top_idx']]]}"
+            )
+            st.caption(
+                "Lưu ý: Nhãn phân loại chính áp dụng Logit Adjustment (tau = 0,20) để tăng độ nhạy cho các lớp hiếm; "
+                "bảng Top-3 và điểm chuyển khám dùng xác suất hiệu chuẩn Temperature Scaling trước Logit Adjustment, "
+                "nên ở các ca biên nhãn chính có thể khác Top-1 xác suất."
+            )
             order = np.argsort(out["probs"])[::-1]
             top3 = pd.DataFrame([
                 {"Lớp": CLASS_NAMES[i], "Diễn giải": CLASS_VN[CLASS_NAMES[i]], "Xác suất hiệu chuẩn (%)": round(float(out["probs"][i]) * 100, 2)}

@@ -1,31 +1,31 @@
-image,label,source,lesion_id,age_approx,sex,anatom_site_general,pred_label,max_prob,p_mal,is_missed_mal
-ISIC_0031749,BCC,HAM,HAM_0002791,40.0,female,,DF,0.999099733853756,0.0006805179983334,True
-ISIC_0026892,MEL,HAM,HAM_0007560,75.0,male,,BKL,0.991461959095165,0.0033936236515010984,True
-ISIC_0067277,BCC,BCN,BCN_0005265,80.0,male,anterior torso,VASC,0.9693216383147893,0.014715788999876828,True
-ISIC_0009950,MEL,No_ID,,35.0,male,anterior torso,NV,0.968997472703635,0.014902930026067312,True
-ISIC_0033074,MEL,HAM,HAM_0005368,45.0,male,anterior torso,NV,0.9511954772131411,0.031729811800731395,True
-ISIC_0030574,BCC,HAM,HAM_0000195,50.0,female,posterior torso,DF,0.9511735289456844,0.024497954726095235,True
-ISIC_0032722,MEL,HAM,HAM_0005368,45.0,male,anterior torso,NV,0.9443157649720944,0.032796692658711,True
-ISIC_0034087,MEL,HAM,HAM_0005368,45.0,male,anterior torso,NV,0.9431760470201243,0.02618498210220232,True
-ISIC_0066783,MEL,BCN,BCN_0000011,55.0,female,anterior torso,NV,0.9407541100874051,0.028194254866839075,True
-ISIC_0055282,MEL,BCN,BCN_0000086,35.0,female,anterior torso,NV,0.9265172379905768,0.04675731633362113,True
-ISIC_0060994,MEL,BCN,BCN_0000043,35.0,female,anterior torso,NV,0.922595030485609,0.047046641934261835,True
-ISIC_0000463_downsampled,MEL,No_ID,,,,,NV,0.91974934558968,0.05597868316339288,True
-ISIC_0066603,MEL,BCN,BCN_0000538,35.0,female,head/neck,NV,0.9163734293361219,0.05653420819728245,True
-ISIC_0012208_downsampled,MEL,No_ID,,30.0,male,,NV,0.9094605834516545,0.04895563142158229,True
-ISIC_0025472,MEL,HAM,HAM_0000433,55.0,male,posterior torso,NV,0.9074554315920256,0.06054636975377236,True
-ISIC_0059703,MEL,BCN,BCN_0000086,35.0,female,anterior torso,NV,0.8997454425889208,0.07239661835456812,True
-ISIC_0064006,MEL,BCN,BCN_0003184,45.0,male,palms/soles,NV,0.8965358783572414,0.06880722307030845,True
-ISIC_0063362,MEL,BCN,BCN_0003949,15.0,female,anterior torso,NV,0.8946719521101442,0.06404941712592047,True
-ISIC_0026989,MEL,HAM,HAM_0003558,55.0,male,posterior torso,NV,0.8881821749489726,0.08221089321562368,True
-ISIC_0031554,MEL,HAM,HAM_0000433,55.0,male,posterior torso,NV,0.8833991149699207,0.08822688361144634,True
-ISIC_0058496,MEL,BCN,BCN_0003949,15.0,female,anterior torso,NV,0.8802784105710549,0.07875696265296356,True
-ISIC_0059585,BCC,BCN,BCN_0000843,10.0,female,head/neck,NV,0.874533070897724,0.08658196518757738,True
-ISIC_0030129,MEL,HAM,HAM_0003558,55.0,male,posterior torso,NV,0.866190370856589,0.074655418458725,True
-ISIC_0033546,MEL,HAM,HAM_0000055,40.0,female,posterior torso,NV,0.8588385991681954,0.10892822892350901,True
-ISIC_0056092,MEL,BCN,BCN_0002586,55.0,female,lower extremity,NV,0.856645957853419,0.09188001705376536,True
-ISIC_0063493,MEL,BCN,BCN_0000043,35.0,female,anterior torso,NV,0.8538972599564427,0.11489863237287061,True
-ISIC_0010358,MEL,No_ID,,40.0,male,posterior torso,NV,0.8445969386742763,0.12659396798835654,True
-ISIC_0060978,MEL,BCN,BCN_0000538,35.0,female,head/neck,NV,0.8429515169180752,0.10869121783806306,True
-ISIC_0061676,BCC,BCN,BCN_0003565,45.0,male,anterior torso,NV,0.8393867421617917,0.11082393514855182,True
-ISIC_0069869,AK,BCN,BCN_0000927,65.0,female,head/neck,BKL,0.8385646476259621,0.14942244787588488,True
+Rank,image,source,true_label,pred_label,Error_Type,max_prob,p_mal,is_missed_mal,Has_Dark_Corners,Mask_Suspect,Attention_Inside_Mask,Hypothesized_Cause,Mitigation
+1,ISIC_0026892,HAM,MEL,BKL,MEL -> BKL,0.9915,0.0034,True,False,True,0.0,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+2,ISIC_0009950,No_ID,MEL,NV,MEL -> NV,0.969,0.0149,True,False,False,0.4539,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+3,ISIC_0033074,HAM,MEL,NV,MEL -> NV,0.9512,0.0317,True,False,False,0.1475,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+4,ISIC_0032722,HAM,MEL,NV,MEL -> NV,0.9443,0.0328,True,False,False,0.5054,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+5,ISIC_0034087,HAM,MEL,NV,MEL -> NV,0.9432,0.0262,True,False,False,0.3574,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+6,ISIC_0066783,BCN,MEL,NV,MEL -> NV,0.9408,0.0282,True,False,False,0.5332,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+7,ISIC_0055282,BCN,MEL,NV,MEL -> NV,0.9265,0.0468,True,False,False,0.4111,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+8,ISIC_0060994,BCN,MEL,NV,MEL -> NV,0.9226,0.047,True,False,False,0.8125,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+9,ISIC_0000463_downsampled,No_ID,MEL,NV,MEL -> NV,0.9197,0.056,True,False,False,0.6275,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+10,ISIC_0066603,BCN,MEL,NV,MEL -> NV,0.9164,0.0565,True,False,False,0.7802,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+11,ISIC_0012208_downsampled,No_ID,MEL,NV,MEL -> NV,0.9095,0.049,True,False,False,0.1907,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+12,ISIC_0025472,HAM,MEL,NV,MEL -> NV,0.9075,0.0605,True,False,False,0.5284,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+13,ISIC_0059703,BCN,MEL,NV,MEL -> NV,0.8997,0.0724,True,True,True,0.0012,Vien den dermoscope / Mask tu dong nghi nham nen,Kiem soat du lieu nguon BCN & thu anh goc do phan giai cao
+14,ISIC_0064006,BCN,MEL,NV,MEL -> NV,0.8965,0.0688,True,True,True,0.2249,Vien den dermoscope / Mask tu dong nghi nham nen,Kiem soat du lieu nguon BCN & thu anh goc do phan giai cao
+15,ISIC_0063362,BCN,MEL,NV,MEL -> NV,0.8947,0.064,True,True,True,0.0,Vien den dermoscope / Mask tu dong nghi nham nen,Kiem soat du lieu nguon BCN & thu anh goc do phan giai cao
+16,ISIC_0026989,HAM,MEL,NV,MEL -> NV,0.8882,0.0822,True,False,False,0.2215,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+17,ISIC_0031554,HAM,MEL,NV,MEL -> NV,0.8834,0.0882,True,False,False,0.5534,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+18,ISIC_0058496,BCN,MEL,NV,MEL -> NV,0.8803,0.0788,True,False,False,0.5166,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+19,ISIC_0030129,HAM,MEL,NV,MEL -> NV,0.8662,0.0747,True,False,False,0.4424,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+20,ISIC_0033546,HAM,MEL,NV,MEL -> NV,0.8588,0.1089,True,False,False,0.4506,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+21,ISIC_0056092,BCN,MEL,NV,MEL -> NV,0.8566,0.0919,True,False,False,0.102,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+22,ISIC_0063493,BCN,MEL,NV,MEL -> NV,0.8539,0.1149,True,False,False,0.6762,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+23,ISIC_0010358,No_ID,MEL,NV,MEL -> NV,0.8446,0.1266,True,False,False,0.214,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+24,ISIC_0060978,BCN,MEL,NV,MEL -> NV,0.843,0.1087,True,False,False,0.6469,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+25,ISIC_0033485,HAM,MEL,NV,MEL -> NV,0.8321,0.0934,True,False,False,0.2439,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+26,ISIC_0014545_downsampled,MSK,MEL,NV,MEL -> NV,0.8302,0.0965,True,False,False,0.1813,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+27,ISIC_0068629,BCN,MEL,NV,MEL -> NV,0.8247,0.1272,True,True,True,0.1389,Vien den dermoscope / Mask tu dong nghi nham nen,Kiem soat du lieu nguon BCN & thu anh goc do phan giai cao
+28,ISIC_0061231,BCN,MEL,NV,MEL -> NV,0.8057,0.0138,True,False,False,0.3195,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+29,ISIC_0058050,BCN,MEL,NV,MEL -> NV,0.8,0.1585,True,False,False,0.8445,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao
+30,ISIC_0012369_downsampled,No_ID,MEL,NV,MEL -> NV,0.7981,0.1058,True,False,False,0.2793,MEL giai doan som giong sac to lanh tinh (NV/BKL),Dung chinh sach P3 (Sens MEL >= 90%) hoac D5 Fast; kiem tra dermoscopy phan giai cao

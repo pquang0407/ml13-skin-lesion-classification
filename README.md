@@ -23,7 +23,7 @@ Toàn bộ phần Học sâu tập trung thuần nhất trên một họ kiến 
 | Chỉ số Test | D5 Accurate (`TTA-4`, 12 fwd — Báo cáo khóa) | D5 Fast (`Single`, 3 fwd — Ưu tiên Demo) |
 |---|---:|---:|
 | Accuracy | **69,75%** | 69,32% |
-| Balanced Accuracy | 56,08% (`95% CI: 50,20%–63,53%`) | **56,45%** |
+| Balanced Accuracy | 56,08% (`95% CI: 50,15%–63,54%`) | **56,45%** (`95% CI: 50,77%–63,68%`) |
 | Macro-F1 | **49,40%** | 49,17% |
 | Macro ROC-AUC / MalAUC | **0,9223 / 0,9029** | 0,9195 / 0,9007 |
 | Sensitivity P1 (nhóm nguy cơ) | 89,16% | **90,30%** |
@@ -41,11 +41,32 @@ Toàn bộ phần Học sâu tập trung thuần nhất trên một họ kiến 
 - `src/densenet_multitask.py`, `src/ml13_utils.py`, `src/run_test_inference.py` — Mã nguồn cốt lõi.
 - `reports/Bao_cao_ML13_Tuan1_den_Tuan3.docx`, `reports/Slide_ML13_Tuan3.pptx`, `reports/MODEL_CARD.md` — Báo cáo, Slide & Model Card.
 
-## 4. Hướng dẫn chạy nhanh
+## 4. Hướng dẫn cài đặt, tải dữ liệu & trọng số đã huấn luyện (Tái lập 100%)
+
+### 4.1. Cài đặt môi trường & Tải dữ liệu Kaggle
 ```bash
-# Chạy kiểm thử tự động
+pip install -r requirements-ml13.txt
+python data/download_data.py
+python data/verify_dataset.py
+```
+
+### 4.2. Tải 3 checkpoint đã huấn luyện của `D5` (không lưu trực tiếp trên Git do dung lượng)
+- **Thư mục Google Drive chứa trọng số chính thức (`28,8 MB` / tệp, tổng `86,4 MB`):**
+  https://drive.google.com/drive/folders/1x-ZnzauuqPRwh0HuDmcPufV-6we_4zNH
+- Tải 3 tệp sau và đặt vào đúng thư mục `models/densenet_d1_d5/checkpoints/` với tên chuẩn hóa:
+  - `D14_D6_densenet121_wce_ls005_s75.pt` -> `models/densenet_d1_d5/checkpoints/D4_s75.pt`
+  - `D16a_D14_densenet121_wce_ls005_s42.pt` -> `models/densenet_d1_d5/checkpoints/D4_s42.pt`
+  - `D16b_D14_densenet121_wce_ls005_s123.pt` -> `models/densenet_d1_d5/checkpoints/D4_s123.pt`
+
+### 4.3. Huấn luyện lại, Kiểm thử & Chạy ứng dụng Demo
+```bash
+# Kiểm thử tự động (12 unit test)
 pytest tests/
 
-# Chạy ứng dụng Demo Streamlit (mặc định D5 Fast Mode)
+# Tái lập huấn luyện 2 giai đoạn D1 -> D5 (bật RUN_TRAINING = True trong notebooks/03_cnn_finetuning.ipynb hoặc gọi src/train_densenet.py)
+# Tái lập suy luận tập Test cho D5:
+python src/run_test_inference.py
+
+# Chạy ứng dụng Demo Streamlit (mặc định D5 Fast Mode · tùy chọn D5 Accurate Mode)
 streamlit run app/app.py
 ```

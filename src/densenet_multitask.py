@@ -327,5 +327,4 @@ def gradcam(net, x, meta, target):
 
 
 if __name__ == "__main__":
-    folder = Path("models/v4_densenet_private")
-    run(Path("../archive"), folder / "checkpoints/D8_densenet121_mt_maskcrop.pt", folder / "cpu_eval")
+    print("Use src/train_densenet.py for training D1-D5 or src/run_test_inference.py for D5 test inference.")

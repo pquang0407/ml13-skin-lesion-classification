@@ -19,8 +19,8 @@
 ## 3. Hiệu năng chính thức trên Validation & Test (`n = 2.575`)
 | Chế độ suy luận | Forward/ảnh | Latency (L4) | Val BalAcc | Test Acc | Test BalAcc (95% CI) | Test Macro-F1 | Test MalAUC | Test Sens P1 | Test Sens MEL | Test Spec P1 | Test ECE |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **D5 Accurate (TTA-4 — Báo cáo khóa)** | 12 | 253,34 ms | **68,49%** | **69,75%** | 56,08% (`50,20–63,53%`) | **49,40%** | **0,9029** | 89,16% | 83,22% | **73,14%** | 4,56% |
-| **D5 Fast (Single — Ưu tiên Demo)** | **3** | **62,81 ms** | 66,67% | 69,32% | **56,45%** (`50,5–63,8%`) | 49,17% | 0,9007 | **90,30%** | **85,71%** | 72,09% | **4,02%** |
+| **D5 Accurate (TTA-4 — Báo cáo khóa)** | 12 | 253,34 ms | **68,49%** | **69,75%** | 56,08% (`50,15–63,54%`) | **49,40%** | **0,9029** | 89,16% | 83,22% | **73,14%** | 4,56% |
+| **D5 Fast (Single — Ưu tiên Demo)** | **3** | **62,81 ms** | 66,67% | 69,32% | **56,45%** (`50,77–63,68%`) | 49,17% | 0,9007 | **90,30%** | **85,71%** | 72,09% | **4,02%** |
 
 - **Hiệu chuẩn xác suất (Temperature Scaling trên Validation):**
   - `D5 Accurate`: $T^* = 0,7155$, `Val ECE` giảm từ `10,96%` xuống **`1,33%`**.
