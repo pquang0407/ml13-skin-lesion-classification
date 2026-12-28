@@ -1,0 +1,10 @@
+﻿So_sanh,Obs_BalAcc,CI95_Low,CI95_High,Ket_luan
+C5_TTA4_Raw,70.41,66.14,74.86,Uoc luong don le
+C4_TTA4_Raw,69.22,65.15,73.5,Uoc luong don le
+C2_Single_LA,68.45,64.57,72.64,Uoc luong don le
+C0_Single_LA,66.68,62.9,70.76,Uoc luong don le
+C5(TTA4) - C2(Single LA),1.97,-0.53,4.44,Chua 0 (chua du bang chung)
+C5(TTA4) - C4(TTA4),1.19,-1.41,3.61,Chua 0 (chua du bang chung)
+C5(TTA4) - C0(Single LA),3.73,0.2,7.67,Vuot 0 (co y nghia)
+C5(TTA4) - C5(Single),1.86,0.2,3.86,Vuot 0 (co y nghia)
+C5(TTA4) - C0(Single Raw),6.11,2.75,9.73,Vuot 0 (co y nghia)

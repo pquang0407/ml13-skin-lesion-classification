@@ -19,7 +19,8 @@ ml13-skin-lesion-classification/
 │   ├── 01_EDA.ipynb                     # EDA chuyên sâu 20 mục, chống rò rỉ 3 cấp độ & chia 5-fold
 │   ├── 02_Preprocessing.ipynb           # Tiền xử lý đối chứng (18 mục, 19 hình, 14 artifacts, 16/16 PASS)
 │   ├── 03_Baseline_Resolution.ipynb     # Giai đoạn 1 (A1–A7): DenseNet-121 224/320/384, Bootstrap, Lỗi & Latency
-│   └── 04_Loss_Calibration.ipynb        # Giai đoạn B–C (B0–B4, C0–C5, C6–C10): Loss, LS, Logit Adjustment & ECE
+│   ├── 04_Loss_Calibration.ipynb        # Giai đoạn B–C (B0–B4, C0–C5, C6–C13): Loss, LS, LA, TTA-4 & ECE
+│   └── 05_Augmentation.ipynb            # Giai đoạn D (D0–D6): Augmentation, Reflect Padding & Dual Checkpoints
 ├── src/
 │   ├── image_preprocessing.py           # Đọc RGB, R0/R1/R2, 5 phép nội suy, FOV, Hair, Color Constancy, Norm
 │   ├── augmentations.py                 # AUG0–AUG4, RandomRotate90, RandomVignette, sửa lỗi fallback RRC
@@ -33,7 +34,7 @@ ml13-skin-lesion-classification/
 ├── reports/
 │   ├── figures/ & tables/               # Bảng số liệu & biểu đồ EDA + Preprocessing
 │   ├── stage1_A0_A3/                    # Kết quả Giai đoạn 1 (A1–A7)
-│   └── stageBC/                         # Kết quả Giai đoạn B–C (B0–B4, C0–C5, C6–C10)
+│   └── stageBC/                         # Kết quả Giai đoạn B–C (B0–B4, C0–C5, C6–C13)
 ├── docs/                                # Tài liệu báo cáo & slide trình bày
 ├── app/                                 # Ứng dụng demo Streamlit
 └── tests/                               # Unit test tự động (pytest)
@@ -65,15 +66,20 @@ Toàn bộ kết quả dưới đây sử dụng cùng tập chia chống rò r�
 | **`C2_SqrtW_LS0`** | **Sqrt WCE (`LS=0`)** | `67,81%` | `62,85%` | **`0,10`** | **`68,45%`** | `62,60%` | **`60,68%`** | `75,36%` | `2,636%` |
 | `C3_SqrtW_LS005` | Sqrt WCE (`LS=0,05`) | `66,23%` | `62,38%` | `0,10` | `67,80%` | `61,80%` | `60,35%` | `76,16%` | `2,240%` |
 | `C4_InvW_LS005` | Inv WCE (`LS=0,05`) | **`69,12%`** | `61,44%` | `0,00` | **`69,12%`** | `61,44%` | `60,61%` | `75,42%` | `15,054%` |
-| `C5_InvW_LS0` | Inv WCE (`LS=0`) | *(Đang chạy)* | — | — | — | — | — | — | — |
+| `C5_InvW_LS0` | Inv WCE (`LS=0`) | `68,55%` | `59,71%` | `0,00` | `68,55%` | `59,71%` | **`61,94%`** | `72,04%` | `1,995%` |
+| **`C5_InvW_LS0` (TTA-4)** | **Inv WCE (`LS=0`, TTA-4)** | **`70,41%`** | `61,52%` | **`0,00`** | **`70,41%`** | `61,52%` | **`64,19%`** | `74,66%` | `2,197%` |
+
+- **Điểm nhấn Giai đoạn C (`C6–C13`):**
+  - `C2_SqrtW_LS0` (`LA tau=0,10`) được chốt làm **nền nghiên cứu chính** sang Notebook 05 (`BalAcc = 68,45%`, `Macro-F1 = 62,60%`, `Score = 65,53%`, `ECE sau TS = 2,636%`, `C2 Raw − C0 Raw = +3,51` điểm với 95% CI `[+0,28; +6,75]`).
+  - `C5_InvW_LS0` (`TTA-4`) là **ứng viên thách thức** đạt `BalAcc = 70,41%` (`95% CI: [66,14%; 74,86%]`), `BCN = 64,19%`, `ECE sau TS = 2,197%`, vượt `C0 Single LA` (`+3,73`, 95% CI `[+0,20; +7,67]`) và vượt `C5 Single` (`+1,86`, 95% CI `[+0,20; +3,86]`), nhưng `MEL Recall` còn `53,36%` và `DF Precision` còn `19,78%` — sẽ được kiểm chứng kết hợp với Augmentation tốt nhất tại `D6`.
+  - Việc bổ sung `C5` xác nhận nguyên nhân sụp đổ hiệu chuẩn của `C4` (`ECE = 15,054%`) xuất phát từ sự kết hợp đồng thời `Inverse WCE + Label Smoothing 0,05`.
 
 ---
 
 ## 3. Lộ trình tiếp theo
-1. Hoàn tất `C5_InvW_LS0` (hoàn thiện ma trận 3×2 trong `04_Loss_Calibration.ipynb`).
-2. `05_Augmentation.ipynb` (Giai đoạn D): `AUG2–AUG4` (`RandomResizedCrop`, `ColorJitter`, `Random Vignette`) và `R1 Reflect Padding` để kiểm soát overfitting và thu hẹp khoảng cách `BCN–HAM`.
-3. `06_Proposed_Model.ipynb` (Giai đoạn E): Đóng góp kiến trúc riêng (**Multi-scale DenseNet-121 + Metadata 14 chiều + Modality Dropout + Multi-task Risk Head**) + kiểm chứng đa seed / 5-fold CV.
-4. `07_Evaluation_XAI.ipynb`: Khóa cấu hình, đánh giá **Official Test** (Closed-set 8 lớp & Open-set 9 lớp `UNK`), Grad-CAM và cập nhật ứng dụng Streamlit.
+1. `05_Augmentation.ipynb` (Giai đoạn D, `D0–D6`): Đối chứng `RandomResizedCrop`, `ColorJitter` nhẹ, `Random Vignette`, `Reflect Padding` trên nền `C2_SqrtW_LS0`, kiểm chứng kết hợp với `C5` tại `D6`, lưu song song hai checkpoint (`best_balacc.pt` và `best_score.pt`).
+2. `06_Proposed_Model.ipynb` (Giai đoạn E): Đóng góp kiến trúc riêng (**Multi-scale DenseNet-121 + Metadata 14 chiều + Modality Dropout + Multi-task Risk Head**) + kiểm chứng đa seed / 5-fold CV.
+3. `07_Evaluation_XAI.ipynb`: Khóa cấu hình, đánh giá **Official Test** (Closed-set 8 lớp & Open-set 9 lớp `UNK`), Grad-CAM và cập nhật ứng dụng Streamlit.
 
 ---
 
