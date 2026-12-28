@@ -1,0 +1,6 @@
+﻿Scenario,Age_Missing_Pct,Sex_Unknown_Pct,Site_Unknown_Pct
+Full_Metadata,1.72,1.54,10.53
+No_Age,100.0,1.54,10.53
+No_Sex,1.72,100.0,10.53
+No_Location,1.72,1.54,100.0
+All_Unknown,100.0,100.0,100.0

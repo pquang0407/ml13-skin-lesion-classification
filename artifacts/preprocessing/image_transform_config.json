@@ -1,0 +1,34 @@
+{
+  "color_order": "RGB",
+  "image_sizes": [
+    224,
+    320,
+    384
+  ],
+  "resize_modes": [
+    "R0_direct",
+    "R1_aspect_pad",
+    "R2_aspect_center_crop"
+  ],
+  "default_interpolation": "area",
+  "imagenet_mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "imagenet_std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "isic_train_mean": [
+    0.668665,
+    0.530252,
+    0.524884
+  ],
+  "isic_train_std": [
+    0.22257,
+    0.202796,
+    0.214752
+  ]
+}

@@ -1,0 +1,12 @@
+﻿Hang_muc_kiem_tra,So_luong_loi_hoac_bat_thuong,Chi_tiet
+Tong so ban ghi CSV Training,0,"25,331 dong"
+Anh thieu tren o dia,0,0 anh thieu
+Anh hong / khong giai ma duoc,0,Giai ma thanh cong 100%
+Trung lap ten file (image ID),0,Khoa image duy nhat
+Nhan one-hot khong hop le (sum != 1),0,100% don nhan
+Mau nhan UNK trong Training,0,Khong co UNK trong Training
+Xung dot da nhan tren cung lesion_id,0,"Kiem tra tren 11,847 lesion_id"
+He mau khac RGB,0,{'RGB': 25331}
+Anh co canh nho hon 224 px,0,"Min W=576, Min H=450"
+Anh co ty le khung hinh cuc doan (AR > 2.0 hoac < 0.5),0,"AR min=0.750, max=1.546"
+Ban ghi thieu it nhat 1 metadata dau vao,2851,11.25%

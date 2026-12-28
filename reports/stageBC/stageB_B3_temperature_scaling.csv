@@ -1,0 +1,5 @@
+﻿Model,Stage,T_opt,NLL,ECE_15bin,Brier
+A3_Single,Before (T=1.000),1.0,1.0347,14.612,0.3656
+A3_Single,After (T=2.6000),2.6,0.6548,1.369,0.3201
+A3_TTA4,Before (T=1.000),1.0,0.9916,14.3,0.3577
+A3_TTA4,After (T=2.5442),2.5442,0.6374,1.2,0.3128

@@ -1,0 +1,6 @@
+﻿Interpolation,Mean_PSNR_dB,Mean_SSIM,Mean_LapVar,Mean_EdgeDensity_Pct,Mean_ms_per_img
+nearest,36.3,0.9024,228.37,3.1,0.29
+bilinear,41.92,0.9614,188.81,2.89,0.504
+bicubic,41.64,0.9597,251.8,3.11,0.616
+area,42.23,0.9624,97.81,2.57,2.405
+lanczos,41.5,0.9586,252.61,3.08,3.22

@@ -1,0 +1,5 @@
+﻿Nhiem_vu_Probe,Mo_hinh_Probe,Accuracy_Pct,Balanced_Acc_Pct
+Du doan NGUON anh (4 nguon),5-NN (Cosine),90.69,63.86
+Du doan NGUON anh (4 nguon),LogisticRegression (L2),93.0,73.46
+Du doan BENH LY (8 lop),5-NN (Cosine),36.38,36.64
+Du doan BENH LY (8 lop),LogisticRegression (L2),44.44,44.51

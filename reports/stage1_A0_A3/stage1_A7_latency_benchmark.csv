@@ -1,0 +1,4 @@
+﻿Cau_hinh,Size,Device,Single_ms,TTA4_ms,TTA4_vs_Single_Ratio,Inference_Peak_VRAM_MB
+A1 (224x224),224,cuda,21.17,89.7,4.24,50.0
+A2/A4 (320x320),320,cuda,20.49,84.15,4.11,59.1
+A3 (384x384),384,cuda,20.97,84.52,4.03,60.8

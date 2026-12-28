@@ -1,0 +1,4 @@
+﻿Orig_Size,Source_Example,Unique_Boxes_Before_Fix_100,Unique_Boxes_After_Fix_100,Crop_Center_X_Std_px,Mean_Crop_Area_Pct
+1024x1024,BCN,100,100,4.73,90.89
+600x450,HAM,1,99,4.5,91.42
+1024x680,MSK4,1,100,5.23,91.38

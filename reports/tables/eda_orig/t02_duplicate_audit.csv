@@ -1,0 +1,4 @@
+﻿Cap_do,So_nhom_hoac_cap,So_anh_lien_quan,Ghi_chu
+Cap 1: Exact Duplicate (SHA-256),50,100,11 nhom khac lesion_id; 2 nhom (4 anh) MAU THUAN NHAN
+Cap 2: Near Duplicate (pHash Hamming <= 5),1845,1899,Trong do 1348 cap KHAC lesion_id / chua No_ID (646 cap khac nhan)
+Cap 3: Same Lesion (lesion_id >= 2 anh),5059,16459,"5,059/11,847 (42.70%) lesion co ID; chiem 16,459/25,331 (64.98%) tong so anh"

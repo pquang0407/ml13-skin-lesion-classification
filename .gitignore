@@ -3,43 +3,37 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .ipynb_checkpoints/
+.pytest_cache/
 .venv/
 venv/
 env/
 .env
 
-# Dataset & Large Media (KHONG push du lieu lon len Git)
+# Raw Datasets & Archives
 data/raw/
 data/processed/
 archive/
+ISIC_2019_original/
 *.zip
 *.tar.gz
 *.jpg
 *.jpeg
-*.png
 *.tif
 *.tiff
 
-# Trained Model Weights & Cached Embeddings
-models/*.pt
-models/*.pth
-models/*.ckpt
-models/*.h5
-models/*.onnx
-models/*.npz
-!models/ood_mobilenetv3_reference.npz
-models/*.npy
+# Trained Model Checkpoints (stored on Google Drive / Releases, not Git)
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.onnx
 *.safetensors
-PROGRESS.md
+models/*.npz
+models/*.npy
+reports/**/checkpoints/
 
 # OS / IDE
 .DS_Store
 Thumbs.db
 .vscode/
-
-# Local checkpoints and validation caches
-models/v4_densenet_private/
-models/v3_private/
-notebooks/03b_cnn_v3_experiments.ipynb
-
-models/densenet_d1_d5/checkpoints/*.pt
+PROGRESS.md

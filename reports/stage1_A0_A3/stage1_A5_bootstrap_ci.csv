@@ -1,0 +1,9 @@
+﻿So_sanh,Gia_tri_quan_sat,CI_95_Low,CI_95_High,Ket_luan_95CI
+A1_Orig_224 (Single),59.7,55.67,64.4,Uoc luong don le
+A2_Orig_320 (Single),62.05,58.21,66.18,Uoc luong don le
+A3_Orig_384 (Single),64.31,59.97,68.94,Uoc luong don le
+A4_Orig_320_BS24 (Single),62.4,58.45,67.01,Uoc luong don le
+A3 Single - A1 Single,4.6,1.58,7.99,Vuot 0 (co y nghia)
+A3 Single - A2 Single,2.26,-0.83,5.79,Chua 0 (chua du bang chung)
+A3 Single - A3 TTA4,0.53,-0.89,2.01,Chua 0 (chua du bang chung)
+"A3 (384, bs24) - A4 (320, bs24)",1.91,-1.39,5.27,Chua 0 (chua du bang chung)

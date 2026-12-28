@@ -1,0 +1,17 @@
+﻿Kiem_tra,Ky_vong,Thuc_te,Dat
+So anh Train,20266,20266,True
+So anh Validation,5061,5061,True
+Anh mau thuan nhan trong du lieu su dung,0,0,True
+Trung image giua Train/Val,0,0,True
+Trung unified_group_id giua Train/Val,0,0,True
+So lop benh,8,8,True
+So chieu Metadata & tong One-Hot = 1,"14 dim, sum=1","14 dim, sex=True, site=True",True
+Missing / NaN sau encoding,0,0,True
+MetadataEncoder (reloaded) khop 100% thong ke Train,atol <= 1e-6,exact_match=True,True
+Validation tat random aug & meta dropout,AUG0 & 0.0,AUG0 & 0.0,True
+Official Test ID trung voi Train/Val manifest,0,0,True
+Class Weight & Class Prior (tong = 1.0),Match & sum=1,"cw_match=True, prior_sum=1.000001",True
+Risk Target khop nhom High-risk,100% khop,True,True
+Chuyen giao Manifest + Joblib -> DataLoader (320),PASS,True,True
+RandomResizedCrop doi xung (khong fallback 600x450),>= 90/100 unique,99/100,True
+Inverse Normalization khoi phuc anh,max_err <= 1,max_err = 0,True

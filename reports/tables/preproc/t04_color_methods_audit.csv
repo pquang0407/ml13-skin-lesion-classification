@@ -1,0 +1,5 @@
+﻿Method,Mean_SSIM_vs_Orig,Mean_Clipping_Pct,Wasserstein_LAB_a_BCN_vs_HAM_NV
+C0: Original,1.0,0.0,18.166
+C1: Gray World,0.9844,0.094,0.057
+C2: Shades-of-Gray p=6,0.9885,0.002,0.981
+C3: CLAHE (LAB-L),0.8293,0.0,18.136

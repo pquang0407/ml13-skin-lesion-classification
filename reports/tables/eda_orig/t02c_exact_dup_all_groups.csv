@@ -1,0 +1,101 @@
+﻿sha256_short,group_size,label_conflict,lesion_conflict,image,label,lesion_id,source,age_approx,sex,anatom_site_general
+b8b37d24e294,2,False,False,ISIC_0024366,NV,HAM_0002300,HAM,35.0,female,posterior torso
+b8b37d24e294,2,False,False,ISIC_0029861,NV,HAM_0002300,HAM,35.0,female,posterior torso
+7675fa6a4bea,2,False,True,ISIC_0012127_downsampled,NV,,No_ID,25.0,female,
+7675fa6a4bea,2,False,True,ISIC_0012970_downsampled,NV,MSK4_0011472,MSK4,30.0,female,lower extremity
+b1780747e0cc,2,False,False,ISIC_0024777,NV,HAM_0001895,HAM,25.0,male,anterior torso
+b1780747e0cc,2,False,False,ISIC_0029938,NV,HAM_0001895,HAM,25.0,male,anterior torso
+b0d5e8b0d28e,2,False,False,ISIC_0053738,AK,BCN_0001154,BCN,85.0,female,
+b0d5e8b0d28e,2,False,False,ISIC_0073198,AK,BCN_0001154,BCN,85.0,female,
+188c197d8d15,2,False,False,ISIC_0053812,MEL,BCN_0004135,BCN,70.0,male,palms/soles
+188c197d8d15,2,False,False,ISIC_0071101,MEL,BCN_0004135,BCN,70.0,male,palms/soles
+c65ac4aa969e,2,False,True,ISIC_0054023,NV,BCN_0002049,BCN,,,
+c65ac4aa969e,2,False,True,ISIC_0064545,NV,BCN_0002919,BCN,,,
+6f7514fe782e,2,False,False,ISIC_0054074,BCC,BCN_0001424,BCN,65.0,male,anterior torso
+6f7514fe782e,2,False,False,ISIC_0071589,BCC,BCN_0001424,BCN,65.0,male,anterior torso
+da1e10a8e4b7,2,False,False,ISIC_0054075,BCC,BCN_0000650,BCN,70.0,male,
+da1e10a8e4b7,2,False,False,ISIC_0061861,BCC,BCN_0000650,BCN,70.0,male,
+243f7285d969,2,False,False,ISIC_0054113,BCC,BCN_0001300,BCN,60.0,female,upper extremity
+243f7285d969,2,False,False,ISIC_0070345,BCC,BCN_0001300,BCN,60.0,female,upper extremity
+19ad81697145,2,False,False,ISIC_0054118,AK,BCN_0001154,BCN,85.0,female,
+19ad81697145,2,False,False,ISIC_0056756,AK,BCN_0001154,BCN,85.0,female,
+d5c6922eee79,2,False,False,ISIC_0054334,MEL,BCN_0002989,BCN,80.0,male,palms/soles
+d5c6922eee79,2,False,False,ISIC_0056130,MEL,BCN_0002989,BCN,80.0,male,palms/soles
+922a921c8476,2,False,False,ISIC_0054763,MEL,BCN_0002989,BCN,80.0,male,palms/soles
+922a921c8476,2,False,False,ISIC_0054802,MEL,BCN_0002989,BCN,80.0,male,palms/soles
+0df3bf026e6c,2,False,False,ISIC_0054792,NV,BCN_0003820,BCN,65.0,male,lower extremity
+0df3bf026e6c,2,False,False,ISIC_0072272,NV,BCN_0003820,BCN,65.0,male,lower extremity
+7aa1055a4e69,2,False,False,ISIC_0054911,BKL,BCN_0002557,BCN,75.0,male,head/neck
+7aa1055a4e69,2,False,False,ISIC_0062368,BKL,BCN_0002557,BCN,75.0,male,head/neck
+655ca6a8abb8,2,False,False,ISIC_0054986,BCC,BCN_0001424,BCN,65.0,male,anterior torso
+655ca6a8abb8,2,False,False,ISIC_0067341,BCC,BCN_0001424,BCN,65.0,male,anterior torso
+09592aaad157,2,False,False,ISIC_0055643,MEL,BCN_0004135,BCN,70.0,male,palms/soles
+09592aaad157,2,False,False,ISIC_0065417,MEL,BCN_0004135,BCN,70.0,male,palms/soles
+66e1f63bdd1a,2,False,False,ISIC_0056728,MEL,BCN_0004135,BCN,70.0,male,palms/soles
+66e1f63bdd1a,2,False,False,ISIC_0068343,MEL,BCN_0004135,BCN,70.0,male,palms/soles
+3e8bd1f9d722,2,False,False,ISIC_0057051,AK,BCN_0001154,BCN,85.0,female,
+3e8bd1f9d722,2,False,False,ISIC_0066220,AK,BCN_0001154,BCN,85.0,female,
+95277898ce8a,2,False,True,ISIC_0057272,BKL,BCN_0004816,BCN,85.0,female,head/neck
+95277898ce8a,2,False,True,ISIC_0072042,BKL,BCN_0001604,BCN,80.0,male,anterior torso
+30463fb3bc7f,2,False,False,ISIC_0057477,AK,BCN_0001154,BCN,85.0,female,
+30463fb3bc7f,2,False,False,ISIC_0061307,AK,BCN_0001154,BCN,85.0,female,
+caaddc4c7681,2,False,False,ISIC_0058770,MEL,BCN_0002989,BCN,80.0,male,palms/soles
+caaddc4c7681,2,False,False,ISIC_0073173,MEL,BCN_0002989,BCN,80.0,male,palms/soles
+3a293f92e7af,2,False,False,ISIC_0059011,BKL,BCN_0001629,BCN,70.0,male,head/neck
+3a293f92e7af,2,False,False,ISIC_0060857,BKL,BCN_0001629,BCN,70.0,male,head/neck
+22c8787f9a26,2,False,False,ISIC_0059354,NV,BCN_0003820,BCN,65.0,male,lower extremity
+22c8787f9a26,2,False,False,ISIC_0071855,NV,BCN_0003820,BCN,65.0,male,lower extremity
+5987a33a6736,2,False,False,ISIC_0059661,NV,BCN_0003820,BCN,65.0,male,lower extremity
+5987a33a6736,2,False,False,ISIC_0066326,NV,BCN_0003820,BCN,65.0,male,lower extremity
+8167da65f3d1,2,False,False,ISIC_0060116,AK,BCN_0001154,BCN,85.0,female,
+8167da65f3d1,2,False,False,ISIC_0068354,AK,BCN_0001154,BCN,85.0,female,
+da1371fd534c,2,False,False,ISIC_0060482,BKL,BCN_0001629,BCN,70.0,male,head/neck
+da1371fd534c,2,False,False,ISIC_0062371,BKL,BCN_0001629,BCN,70.0,male,head/neck
+47aa7dd36c43,2,False,False,ISIC_0060606,BKL,BCN_0001629,BCN,70.0,male,head/neck
+47aa7dd36c43,2,False,False,ISIC_0062094,BKL,BCN_0001629,BCN,70.0,male,head/neck
+452fa99d942e,2,False,True,ISIC_0060997,NV,BCN_0002049,BCN,,,
+452fa99d942e,2,False,True,ISIC_0072076,NV,BCN_0002919,BCN,,,
+36f35fae249e,2,False,False,ISIC_0061089,BKL,BCN_0001629,BCN,70.0,male,head/neck
+36f35fae249e,2,False,False,ISIC_0068249,BKL,BCN_0001629,BCN,70.0,male,head/neck
+d3d3578946fe,2,False,False,ISIC_0061121,AK,BCN_0001154,BCN,85.0,female,
+d3d3578946fe,2,False,False,ISIC_0062609,AK,BCN_0001154,BCN,85.0,female,
+4301193ea647,2,False,False,ISIC_0061391,BKL,BCN_0001629,BCN,70.0,male,head/neck
+4301193ea647,2,False,False,ISIC_0069118,BKL,BCN_0001629,BCN,70.0,male,head/neck
+138f504d35e9,2,False,False,ISIC_0061437,BCC,BCN_0002646,BCN,70.0,male,
+138f504d35e9,2,False,False,ISIC_0063677,BCC,BCN_0002646,BCN,70.0,male,
+0984ba616fe5,2,False,False,ISIC_0061710,MEL,BCN_0004135,BCN,70.0,male,palms/soles
+0984ba616fe5,2,False,False,ISIC_0073018,MEL,BCN_0004135,BCN,70.0,male,palms/soles
+b532e544c7ca,2,False,False,ISIC_0061802,BKL,BCN_0001629,BCN,70.0,male,head/neck
+b532e544c7ca,2,False,False,ISIC_0073100,BKL,BCN_0001629,BCN,70.0,male,head/neck
+bb3c2f71997e,2,False,False,ISIC_0061902,BKL,BCN_0001629,BCN,70.0,male,head/neck
+bb3c2f71997e,2,False,False,ISIC_0069588,BKL,BCN_0001629,BCN,70.0,male,head/neck
+89c1771d792f,2,False,True,ISIC_0062259,NV,BCN_0002049,BCN,,,
+89c1771d792f,2,False,True,ISIC_0063226,NV,BCN_0002919,BCN,,,
+95ffdf6205e9,2,False,False,ISIC_0062361,BKL,BCN_0002557,BCN,75.0,male,head/neck
+95ffdf6205e9,2,False,False,ISIC_0069849,BKL,BCN_0002557,BCN,75.0,male,head/neck
+05ead71e0b37,2,False,False,ISIC_0062983,MEL,BCN_0004135,BCN,70.0,male,palms/soles
+05ead71e0b37,2,False,False,ISIC_0064339,MEL,BCN_0004135,BCN,70.0,male,palms/soles
+769f0b4d80dd,2,False,True,ISIC_0063304,BKL,BCN_0004816,BCN,85.0,female,head/neck
+769f0b4d80dd,2,False,True,ISIC_0064285,BKL,BCN_0001604,BCN,80.0,male,anterior torso
+96332e512671,2,False,True,ISIC_0063659,NV,BCN_0002049,BCN,,,
+96332e512671,2,False,True,ISIC_0071073,NV,BCN_0002919,BCN,,,
+4653972726ce,2,False,True,ISIC_0064007,NV,BCN_0002049,BCN,,,
+4653972726ce,2,False,True,ISIC_0071850,NV,BCN_0002919,BCN,,,
+5c785ebe9645,2,False,False,ISIC_0064300,BCC,BCN_0001300,BCN,60.0,female,upper extremity
+5c785ebe9645,2,False,False,ISIC_0066115,BCC,BCN_0001300,BCN,60.0,female,upper extremity
+c85c75aadc0a,2,False,False,ISIC_0064670,BKL,BCN_0001629,BCN,70.0,male,head/neck
+c85c75aadc0a,2,False,False,ISIC_0072410,BKL,BCN_0001629,BCN,70.0,male,head/neck
+6dc74a50d593,2,False,False,ISIC_0065140,BCC,BCN_0001300,BCN,60.0,female,upper extremity
+6dc74a50d593,2,False,False,ISIC_0072994,BCC,BCN_0001300,BCN,60.0,female,upper extremity
+8d0e36551e52,2,False,True,ISIC_0065588,BKL,BCN_0001604,BCN,80.0,male,anterior torso
+8d0e36551e52,2,False,True,ISIC_0065639,BKL,BCN_0004816,BCN,85.0,female,head/neck
+5591071944ba,2,False,False,ISIC_0066634,BKL,BCN_0001629,BCN,70.0,male,head/neck
+5591071944ba,2,False,False,ISIC_0067608,BKL,BCN_0001629,BCN,70.0,male,head/neck
+33d39335eecc,2,True,True,ISIC_0067502,MEL,BCN_0003560,BCN,20.0,female,anterior torso
+33d39335eecc,2,True,True,ISIC_0067980,NV,BCN_0000237,BCN,40.0,male,anterior torso
+758852057d2d,2,False,False,ISIC_0067799,AK,BCN_0001154,BCN,85.0,female,
+758852057d2d,2,False,False,ISIC_0071186,AK,BCN_0001154,BCN,85.0,female,
+d541d12ddc9c,2,True,True,ISIC_0069013,NV,BCN_0000237,BCN,40.0,male,anterior torso
+d541d12ddc9c,2,True,True,ISIC_0071017,MEL,BCN_0003560,BCN,20.0,female,anterior torso
+d59c8ff4cac5,2,False,False,ISIC_0070713,AK,BCN_0001154,BCN,85.0,female,
+d59c8ff4cac5,2,False,False,ISIC_0071606,AK,BCN_0001154,BCN,85.0,female,

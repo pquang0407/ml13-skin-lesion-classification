@@ -1,0 +1,54 @@
+{
+  "total_dim": 14,
+  "feature_names": [
+    "age_norm",
+    "age_missing",
+    "sex_female",
+    "sex_male",
+    "sex_unknown",
+    "site_anterior torso",
+    "site_head/neck",
+    "site_lateral torso",
+    "site_lower extremity",
+    "site_oral/genital",
+    "site_palms/soles",
+    "site_posterior torso",
+    "site_upper extremity",
+    "site_unknown"
+  ],
+  "age_median_train": 55.0,
+  "age_mean_train_after_imputation": 54.01411230632586,
+  "age_std_train_after_imputation": 17.991250277370877,
+  "sex_categories": [
+    "female",
+    "male",
+    "unknown"
+  ],
+  "site_categories": [
+    "anterior torso",
+    "head/neck",
+    "lateral torso",
+    "lower extremity",
+    "oral/genital",
+    "palms/soles",
+    "posterior torso",
+    "upper extremity",
+    "unknown"
+  ],
+  "unknown_vector": [
+    0.054798,
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ]
+}

@@ -1,0 +1,4 @@
+﻿Phien_ban,Brightness,Contrast,Sharpness_LapVar,Entropy
+ISIC 2019 Original (Goc),143.4,37.53,51.28,6.12
+Our Bicubic Resize 224x224,143.39,37.52,304.0,6.12
+Kaggle 224x224 (archive),151.88,38.26,38.69,6.26

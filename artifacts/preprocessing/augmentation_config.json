@@ -1,0 +1,11 @@
+{
+  "levels": {
+    "AUG0": "Resize + Normalize (Val/Test)",
+    "AUG1": "AUG0 + HFlip(0.5) + VFlip(0.5) + RandomRotate90",
+    "AUG2": "AUG1 + RandomResizedCrop(scale=0.85-1.0, ratio=0.95-1.05)",
+    "AUG3": "AUG2 + ColorJitter(b=0.15, c=0.15, s=0.10, h=0.02, p=0.5)",
+    "AUG4": "AUG3 + RandomVignette(p=0.25, alpha=0.1-0.4, power=2-4)"
+  },
+  "val_random_augmentation": false,
+  "val_metadata_dropout": false
+}

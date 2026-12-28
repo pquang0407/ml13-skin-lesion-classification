@@ -1,0 +1,7 @@
+﻿Pipeline,Image_Size,Tensor_Mem_B32_MiB,Decode_ms,Transform_ms_Mean,Transform_ms_Std,Total_ms_per_img,imgs_per_sec,Est_Epoch_Data_Sec_20266
+Original 224 (AUG1),224,18.38,8.04,5.24,0.15,13.28,75.3,269.2
+Original 320 (AUG1),320,37.5,8.04,5.29,0.41,13.33,75.0,270.1
+Original 384 (AUG1),384,54.0,8.04,5.83,0.22,13.87,72.1,281.1
+320 + ColorJitter (AUG3),320,37.5,8.04,12.7,0.27,20.74,48.2,420.4
+320 + Random Vignette (AUG4),320,37.5,8.04,15.89,0.95,23.93,41.8,485.1
+320 + Hair Removal,320,37.5,8.04,23.5,0.13,31.54,31.7,639.2

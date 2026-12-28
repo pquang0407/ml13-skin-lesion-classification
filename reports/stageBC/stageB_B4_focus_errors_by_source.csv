@@ -1,0 +1,9 @@
+﻿Class,Source,N,Recall_Pct,N_Wrong,Top2_Confused_With
+AK,BCN,197,40.1,118,"{'BCC': 48, 'BKL': 33}"
+AK,HAM,24,33.33,16,"{'SCC': 12, 'BKL': 3}"
+SCC,BCN,100,42.0,58,"{'BCC': 22, 'AK': 14}"
+SCC,HAM,43,67.44,14,"{'BCC': 3, 'DF': 3}"
+MEL,BCN,563,62.34,212,"{'NV': 123, 'BCC': 45}"
+MEL,HAM,227,64.76,80,"{'NV': 58, 'BKL': 16}"
+BKL,BCN,243,36.63,154,"{'MEL': 50, 'BCC': 38}"
+BKL,HAM,202,76.73,47,"{'NV': 15, 'BCC': 11}"

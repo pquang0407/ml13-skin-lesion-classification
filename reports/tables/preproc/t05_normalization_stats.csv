@@ -1,0 +1,3 @@
+﻿Phuong_an,Mean_R,Mean_G,Mean_B,Std_R,Std_G,Std_B
+N0: ImageNet (Chuan Transfer Learning),0.485,0.456,0.406,0.229,0.224,0.225
+N1: ISIC 2019 Train (20.266 anh),0.6687,0.5303,0.5249,0.2226,0.2028,0.2148

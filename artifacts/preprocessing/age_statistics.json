@@ -1,0 +1,7 @@
+{
+  "age_median_train": 55.0,
+  "age_mean_train_after_imputation": 54.01411230632586,
+  "age_std_train_after_imputation": 17.991250277370877,
+  "train_missing_age": 350,
+  "val_missing_age": 87
+}

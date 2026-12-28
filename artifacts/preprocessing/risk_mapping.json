@@ -1,0 +1,14 @@
+{
+  "high_risk_classes": [
+    "AK",
+    "BCC",
+    "MEL",
+    "SCC"
+  ],
+  "low_risk_classes": [
+    "BKL",
+    "DF",
+    "NV",
+    "VASC"
+  ]
+}

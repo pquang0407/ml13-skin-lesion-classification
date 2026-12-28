@@ -1,0 +1,25 @@
+{
+  "dataset": "ISIC 2019 Original",
+  "backbone_planned": "densenet121_imagenet",
+  "seed": 75,
+  "val_fold": 3,
+  "n_folds": 5,
+  "train_images": 20266,
+  "val_images": 5061,
+  "excluded_label_conflict_images": 4,
+  "image_sizes": [
+    224,
+    320,
+    384
+  ],
+  "default_resize_mode": "R0",
+  "default_interpolation": "area",
+  "default_normalization": "N0_ImageNet",
+  "default_aug_baseline": "AUG1",
+  "hair_removal_default": false,
+  "fov_crop_default": false,
+  "shades_of_gray_default": false,
+  "random_vignette_candidate": true,
+  "metadata_dim": 14,
+  "metadata_dropout_train": 0.25
+}

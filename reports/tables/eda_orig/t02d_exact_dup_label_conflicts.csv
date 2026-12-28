@@ -1,0 +1,5 @@
+﻿sha256_short,group_size,label_conflict,lesion_conflict,image,label,lesion_id,source,age_approx,sex,anatom_site_general
+33d39335eecc,2,True,True,ISIC_0067502,MEL,BCN_0003560,BCN,20.0,female,anterior torso
+33d39335eecc,2,True,True,ISIC_0067980,NV,BCN_0000237,BCN,40.0,male,anterior torso
+d541d12ddc9c,2,True,True,ISIC_0069013,NV,BCN_0000237,BCN,40.0,male,anterior torso
+d541d12ddc9c,2,True,True,ISIC_0071017,MEL,BCN_0003560,BCN,20.0,female,anterior torso

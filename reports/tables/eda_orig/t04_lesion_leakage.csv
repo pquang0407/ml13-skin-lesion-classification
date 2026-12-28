@@ -1,0 +1,8 @@
+﻿Chi_tieu,Gia_tri
+So anh co lesion_id,"23,247 (91.77%)"
+So anh thieu lesion_id (No_ID),"2,084 (8.23%)"
+So lesion_id duy nhat,"11,847"
+So lesion_id co >= 2 anh,"5,059 (42.70% so ton thuong co ID)"
+Ton thuong nhieu anh nhat,BCN_0001728 (31 anh)
+Random Split 80/20 — so lesion_id bi ro ri,"2,301 ton thuong (3,031 / 5,067 anh Val = 59.82%)"
+Group Split 80/20 (unified_group_id) — ro ri,0 ton thuong (0.00%)

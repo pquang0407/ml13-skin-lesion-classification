@@ -1,0 +1,10 @@
+﻿So_sanh,Obs_BalAcc,CI95_Low,CI95_High,Ket_luan
+C0_CE_LS0_A3 (LA tau=0.40),66.68,62.9,70.76,Uoc luong don le
+C1_CE_LS005 (LA tau=0.60),66.21,62.25,70.65,Uoc luong don le
+C2_SqrtW_LS0 (LA tau=0.10),68.45,64.57,72.64,Uoc luong don le
+C3_SqrtW_LS005 (LA tau=0.10),67.8,64.12,71.88,Uoc luong don le
+C4_InvW_LS005 (LA tau=0.00),69.12,64.88,73.59,Uoc luong don le
+C2(LA) - C0(LA),1.77,-1.28,4.98,Chua 0 (chua du bang chung)
+C4(LA) - C0(LA),2.44,-0.8,5.74,Chua 0 (chua du bang chung)
+C4(LA) - C2(LA),0.68,-1.89,3.27,Chua 0 (chua du bang chung)
+C2(Raw) - C0(Raw),3.51,0.28,6.75,Vuot 0 (co y nghia)

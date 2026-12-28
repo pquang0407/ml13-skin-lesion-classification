@@ -1,0 +1,22 @@
+{
+  "label_to_idx": {
+    "AK": 0,
+    "BCC": 1,
+    "BKL": 2,
+    "DF": 3,
+    "MEL": 4,
+    "NV": 5,
+    "SCC": 6,
+    "VASC": 7
+  },
+  "idx_to_label": {
+    "0": "AK",
+    "1": "BCC",
+    "2": "BKL",
+    "3": "DF",
+    "4": "MEL",
+    "5": "NV",
+    "6": "SCC",
+    "7": "VASC"
+  }
+}
