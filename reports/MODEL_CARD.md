@@ -1,6 +1,6 @@
 # Model Card — ML13 Skin Lesion Classification (ISIC 2019 Original)
 
-> *Trạng thái:* Đang trong quá trình nghiên cứu nâng cấp (hoàn tất Giai đoạn A–E `E0–E16`, chọn **`E5_Proposed_Full`** làm kiến trúc chính; chuẩn bị chạy đối chứng `E17–E18`, kiểm chứng đa seed/5-fold và đánh giá Official Test). Phiên bản thử nghiệm cũ trên bộ Kaggle `224×224` (`D1–D5`) được lưu tại Git tag `legacy-kaggle-224-v5`.
+> *Trạng thái:* Đang trong quá trình nghiên cứu nâng cấp (hoàn tất trọn vẹn Giai đoạn A–E gồm `E0–E18`, chốt **`E5_Proposed_Full`** làm kiến trúc chính và **`E4`** làm đối chứng; chuẩn bị chạy Notebook 07 `07_Robustness_CrossValidation_Ensemble.ipynb` trước khi đánh giá Official Test). Phiên bản thử nghiệm cũ trên bộ Kaggle `224×224` (`D1–D5`) được lưu tại Git tag `legacy-kaggle-224-v5`.
 
 ## 1. Thông tin chung
 - **Bài toán:** Phân loại 8 loại tổn thương da liễu (`AK, BCC, BKL, DF, MEL, NV, SCC, VASC`) và sàng lọc nhóm nguy cơ cao (`AK, BCC, MEL, SCC`) trên ảnh soi da kết hợp siêu dữ liệu lâm sàng.

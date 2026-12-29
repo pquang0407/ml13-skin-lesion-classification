@@ -21,7 +21,8 @@ ml13-skin-lesion-classification/
 │   ├── 03_Baseline_Resolution.ipynb     # Giai đoạn 1 (A1–A7): DenseNet-121 224/320/384, Bootstrap, Lỗi & Latency
 │   ├── 04_Loss_Calibration.ipynb        # Giai đoạn B–C (B0–B4, C0–C5, C6–C13): Loss, LS, LA, TTA-4 & ECE
 │   ├── 05_Augmentation.ipynb            # Giai đoạn D (D0–D6, D7–D13): Augmentation, Reflect Padding & Dual Checkpoints
-│   └── 06_Proposed_Model.ipynb          # Giai đoạn E (E0–E18): Multi-scale + Metadata 14D + Modality Dropout + Risk Head
+│   ├── 06_Proposed_Model.ipynb          # Giai đoạn E (E0–E18): Multi-scale + Metadata 14D + Modality Dropout + Risk Head
+│   └── 07_Robustness_CrossValidation_Ensemble.ipynb # Giai đoạn F & G: Multi-seed (75/42/123), Ensemble & Grouped 5-Fold CV
 ├── src/
 │   ├── image_preprocessing.py           # Đọc RGB, R0/R1/R2, 5 phép nội suy, FOV, Hair, Color Constancy, Norm
 │   ├── augmentations.py                 # AUG0–AUG4, RandomRotate90, RandomVignette, sửa lỗi fallback RRC
@@ -103,18 +104,21 @@ Toàn bộ kết quả dưới đây sử dụng cùng tập chia chống rò r�
 | `E2_Metadata` | `+ Metadata 14D` | `66,21 / 58,40` | `66,69%` (`0,05`) | `0,10` | `67,38%` | `58,93%` | `63,16%` | `62,84%` | `27,59%` | `1,823%` |
 | `E3_Meta_ModDrop` | `+ ModDrop 25%` | `67,99 / 59,88` | `67,99%` (`0,00`) | `0,40` | `69,31%` | `57,75%` | `63,53%` | `61,74%` | `21,13%` | `1,697%` |
 | `E4_MS_Meta_ModDrop` | `MS + Meta + ModDrop` *(ep9 Score)* | `66,20 / 63,74` | `69,00%` (`0,45`) | `0,00` | `67,50%` | **`65,58%`** | `66,54%` | `70,12%` | **`58,33%`** | `2,288%` |
-| **`E5_Proposed_Full`** | **`MS + Meta + ModDrop + Risk`** | **`70,27 / 62,13`** | **`71,60%`** (`0,25`) | **`0,00`** | **`70,83%`** | `63,03%` | **`66,93%`** | `69,24%` | `35,94%` | **`1,505%`** *(TTA4)* |
+| **`E5_Proposed_Full`** | **`MS + Meta + ModDrop + Risk`** | **`70,27 / 62,13`** | **`71,60%`** (`0,25`) | **`0,00`** | `70,83%` | `63,03%` | **`66,93%`** | `69,24%` | `35,94%` | **`1,505%`** *(TTA4)* |
+| `E17_NoMS_Meta_ModDrop_Risk` | `Bỏ Multi-scale` (`Meta + Risk`) | `67,11 / 62,75` | `69,28%` (`0,40`) | `0,30` | `68,09%` | `61,85%` | `64,97%` | **`73,54%`** | `23,94%` | — |
+| `E18_MS_NoMeta_Risk` | `Bỏ Metadata` (`MS + Risk`) | `68,73 / 57,79` | `70,41%` (`0,20`) | `0,25` | **`71,95%`** | `58,06%` | `65,01%` | `56,56%` | `15,19%` | — |
 
-- **Đóng góp đã kiểm chứng (`E6–E16`):**
+- **Đóng góp đã kiểm chứng (`E6–E18`):**
   - **Modality Dropout (`25%`):** giảm mức suy giảm BalAcc khi thiếu `100%` metadata từ **`-13,19`** (`E2`) xuống **`-5,39`** (`E3`, giảm `59,14%` tương đối) và **`-4,80`** (`E5`, vẫn giữ `65,47%`).
+  - **Multi-scale (`E5 − E17`):** đóng góp `+3,16` Single Raw BalAcc, `+2,74` TTA-4 BalAcc, `+1,96` Score, `+5,15` BCN và `+12,00` DF Precision.
+  - **Metadata (`E5 − E18`):** đóng góp `+4,97` TTA-4 Macro-F1, `+12,68` MEL Recall (`+115` ca MEL), `+20,75` DF Precision và `+3,98` Spec@90.
   - **Multi-task Risk Head (`L_WCE + 0,3 * L_BCE`):** `E5 Risk Head (TTA-4)` đạt `MalAUC = 92,10%`, `Spec@90 = 76,98%` (`t* = 0,2132`), `Binary ECE = 2,280%` sau Platt Scaling (`1,644%` Single), đồng thời `E5` cân bằng cả `BCN = 65,81%` và `HAM = 72,28%` (`Gap = 6,48`, vượt trội `E4 BestScore` có `BCN = 56,37%`, `Gap = 17,33`).
 
 ---
 
 ## 3. Lộ trình tiếp theo
-1. Chạy bổ sung **`E17` (bỏ Multi-scale khỏi `E5`)** và **`E18` (bỏ Metadata khỏi `E5`)** ngay trong `06_Proposed_Model.ipynb` (~1,5 giờ GPU) để khép kín ma trận đối chứng kiến trúc.
-2. Kiểm chứng tổng quát hóa đa seed (`75, 42, 123`) / Grouped 5-fold CV + Ensemble và khóa cấu hình.
-3. `07_Evaluation_XAI.ipynb`: Đánh giá **Official Test** (Closed-set 8 lớp & Open-set 9 lớp `UNK`), Grad-CAM và cập nhật ứng dụng Streamlit.
+1. `07_Robustness_CrossValidation_Ensemble.ipynb` (Giai đoạn F & G): Kiểm định độ ổn định đa seed (`75, 42, 123`) cho `E5` và đối chứng `E4`, Ensemble (`F5–F7`), hiệu chỉnh & đo latency (`F8–F9`) và Grouped 5-Fold Cross-Validation (`G`, fit lại metadata/weights/priors riêng từng fold).
+2. `08_Official_Test_and_XAI.ipynb`: Khóa cấu hình & ngưỡng chuyển khám, đánh giá **Official Test** (Closed-set 8 lớp & Open-set 9 lớp `UNK`), Grad-CAM và cập nhật ứng dụng Streamlit.
 
 ---
 

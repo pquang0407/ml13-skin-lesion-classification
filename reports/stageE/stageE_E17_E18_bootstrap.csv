@@ -1,0 +1,5 @@
+﻿So_sanh,Obs_Diff_BalAcc,CI95_Low,CI95_High,Ket_luan
+E5(TTA4) - E17_NoMS(TTA4),2.74,-0.59,6.03,Chua 0 (chua du bang chung)
+E5(TTA4) - E18_NoMeta(TTA4),-1.13,-3.81,2.1,Chua 0 (chua du bang chung)
+E5(SingleRaw) - E17_NoMS(SingleRaw),3.16,-0.17,6.44,Chua 0 (chua du bang chung)
+E5(SingleRaw) - E18_NoMeta(SingleRaw),1.54,-1.9,4.96,Chua 0 (chua du bang chung)

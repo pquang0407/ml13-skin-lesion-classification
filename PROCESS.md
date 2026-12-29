@@ -16,12 +16,12 @@
   - `D5_D3_ReflectPad`: dẫn đầu Stage D về hiệu chuẩn (`ECE = 1,549%`, `NLL = 0,6547`) và sàng lọc (`MalAUC = 91,83%`, `Spec@90 = 74,45%`).
   - Loại bỏ `ColorJitter` độc lập (`D2`), `RandomVignette` (`D4`) và `D6` (`D5 + Inverse WCE`).
 
-- **Notebook 06 (`notebooks/06_Proposed_Model.ipynb`):** Hoàn tất `E0, E0b, E1–E5` (`274,88` phút GPU) và kiểm toán `E6–E16`:
+- **Notebook 06 (`notebooks/06_Proposed_Model.ipynb`):** Hoàn tất trọn vẹn `E0, E0b, E1–E5, E17–E18` (`380,04` phút GPU) và kiểm toán `E6–E16`:
   - Chốt **`E5_Proposed_Full`** (`7,395M` tham số: `DenseNet-121` Multi-scale `384D` + Metadata `14D` MLP + Modality Dropout `25%` + Multi-task Risk Head `lambda=0,3`): đạt Single Raw `70,27% / 62,13%`, Single LA (`0,25`) **`71,60%`**, TTA-4 Raw **`70,83% / 63,03%`** (`Score = 66,93%`, `95% CI: [66,90%; 74,37%]`, `MEL Recall = 69,24%`, `DF Precision = 35,94%`, `BCN = 65,81%`, `HAM = 72,28%`, `ECE sau TS = 1,505%`).
+  - Đối chứng `E17` (bỏ Multi-scale: Score tụt còn `64,97%`, `BCN = 60,66%`) và `E18` (bỏ Metadata: Score tụt còn `65,01%`, `Macro-F1 = 58,06%`, `MEL Recall = 56,56%`, `DF Precision = 15,19%`) khẳng định vai trò cân bằng của cả hai thành phần trong `E5`.
   - Chứng minh **Modality Dropout** giảm suy giảm khi mất `100%` metadata từ `-13,19` (`E2`) xuống `-5,39` (`E3`, giảm `59,14%`).
   - `E5 Risk Head (TTA-4)` đạt `MalAUC = 92,10%`, `Spec@90 = 76,98%` (`t* = 0,2132`), `Binary ECE = 2,280%` (Platt).
-  - Kiểm toán `E4 BestScore` (ep 9) cho thấy `Macro-F1 = 65,58%`, `MalAUC = 92,44%` nhưng `BCN` thấp (`56,37%`, `Gap = 17,33`).
 
 ## 2. Đang thực hiện & Kế hoạch tiếp theo
-- Chạy bổ sung **`E17_NoMS_Meta_ModDrop_Risk`** và **`E18_MS_NoMeta_Risk`** trong `06_Proposed_Model.ipynb` (~1,5 giờ GPU).
-- Kiểm chứng đa seed (`75, 42, 123`) / 5-fold CV + Ensemble và xây dựng `07_Evaluation_XAI.ipynb` (Official Test 8/9 lớp + Grad-CAM + Streamlit).
+- Triển khai và chạy **`07_Robustness_CrossValidation_Ensemble.ipynb`** (Giai đoạn F: Multi-seed `75, 42, 123` cho `E5` & `E4`, Ensemble `F5–F7`, Calibration & Latency `F8–F9`; Giai đoạn G: Grouped 5-Fold Cross-Validation).
+- Khóa cấu hình & ngưỡng chuyển khám, đánh giá Official Test (8/9 lớp `UNK`) + Grad-CAM + cập nhật Streamlit.
