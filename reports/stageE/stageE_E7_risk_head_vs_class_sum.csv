@@ -1,0 +1,13 @@
+﻿View,Method,MalAUC,Threshold_t90,Spec_at_90Sens,Sens_MEL_at_t90,Binary_ECE
+Single,E4 Class-Sum (no Risk Head),89.21,0.1832,66.93,88.09,3.751
+Single,E5 Class-Sum only (alpha=1.0),91.68,0.2399,76.51,84.67,4.435
+Single,E5 Fusion 0.75*Cls + 0.25*Risk,91.86,0.2329,76.51,84.9,4.083
+Single,E5 Fusion 0.50*Cls + 0.50*Risk,91.94,0.2319,76.95,84.67,4.194
+Single,E5 Fusion 0.25*Cls + 0.75*Risk,91.97,0.2235,76.83,84.79,4.119
+Single,E5 Risk Head only (alpha=0.0),91.95,0.2172,77.3,84.56,4.302
+TTA4,E4 Class-Sum (no Risk Head),89.54,0.1962,68.38,88.2,3.274
+TTA4,E5 Class-Sum only (alpha=1.0),91.82,0.2344,75.4,85.34,4.676
+TTA4,E5 Fusion 0.75*Cls + 0.25*Risk,92.0,0.2323,76.0,85.56,4.01
+TTA4,E5 Fusion 0.50*Cls + 0.50*Risk,92.09,0.2302,76.45,85.45,4.062
+TTA4,E5 Fusion 0.25*Cls + 0.75*Risk,92.13,0.2158,76.23,85.45,4.095
+TTA4,E5 Risk Head only (alpha=0.0),92.1,0.2132,76.98,85.23,3.898

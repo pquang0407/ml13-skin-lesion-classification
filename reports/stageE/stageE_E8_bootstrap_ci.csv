@@ -1,0 +1,15 @@
+﻿So_sanh,Obs_BalAcc,CI95_Low,CI95_High,Ket_luan
+E0_D1_Baseline (TTA4 LA tau=0.15),70.52,66.12,74.02,Uoc luong don le
+E0b_SharedHead (TTA4 LA tau=0.10),68.38,64.75,72.21,Uoc luong don le
+E1_MultiScale (TTA4 LA tau=0.15),65.3,61.62,69.48,Uoc luong don le
+E2_Metadata (TTA4 LA tau=0.10),67.38,63.66,71.21,Uoc luong don le
+E3_Meta_ModDrop (TTA4 LA tau=0.40),69.31,66.11,72.39,Uoc luong don le
+E4_MS_Meta_ModDrop (TTA4 LA tau=0.00),67.47,62.95,71.76,Uoc luong don le
+E5_Proposed_Full (TTA4 LA tau=0.00),70.83,66.9,74.37,Uoc luong don le
+E0b_SharedHead(TTA4 LA) - E0_D1(TTA4 LA),-2.13,-6.06,2.31,Chua 0 (chua du bang chung)
+E1_MultiScale(TTA4 LA) - E0_D1(TTA4 LA),-5.22,-8.94,-0.91,Nho hon 0
+E2_Metadata(TTA4 LA) - E0_D1(TTA4 LA),-3.13,-7.14,1.45,Chua 0 (chua du bang chung)
+E3_Meta_ModDrop(TTA4 LA) - E0_D1(TTA4 LA),-1.2,-4.48,3.08,Chua 0 (chua du bang chung)
+E4_MS_Meta_ModDrop(TTA4 LA) - E0_D1(TTA4 LA),-3.05,-7.51,1.29,Chua 0 (chua du bang chung)
+E5_Proposed_Full(TTA4 LA) - E0_D1(TTA4 LA),0.31,-3.06,4.19,Chua 0 (chua du bang chung)
+E5(TTA4 LA) - C5(TTA4 Raw),0.41,-4.1,4.94,Chua 0 (chua du bang chung)

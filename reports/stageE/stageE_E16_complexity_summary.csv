@@ -1,0 +1,10 @@
+﻿Run,MultiScale,Metadata,ModDrop_p,RiskHead,Total_M,Note
+E0_D1_Baseline,False,False,0.0,False,6.962,"DenseNet-121 + Linear(1024, 8)"
+E0b_SharedHead,False,False,0.0,False,7.219,Executed in Stage E
+E1_MultiScale,True,False,0.0,False,7.384,Executed in Stage E
+E2_Metadata,False,True,0.0,False,7.23,Executed in Stage E
+E3_Meta_ModDrop,False,True,0.25,False,7.23,Executed in Stage E
+E4_MS_Meta_ModDrop,True,True,0.25,False,7.395,Executed in Stage E
+E5_Proposed_Full,True,True,0.25,True,7.395,Executed in Stage E
+E17_NoMS_Meta_ModDrop_Risk,False,True,0.25,True,7.23,Ablation: remove Multi-scale from E5
+E18_MS_NoMeta_Risk,True,False,0.0,True,7.384,Ablation: remove Metadata from E5

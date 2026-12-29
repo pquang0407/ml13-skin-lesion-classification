@@ -1,0 +1,7 @@
+﻿Target,Method,Param,NLL_Before,ECE_Before,Brier_Before,NLL_After,ECE_After,Brier_After
+E5_8cls_Single,TempScaling,T=1.2156,0.7044,5.761,0.3563,0.6884,1.78,0.3504
+E5_8cls_TTA4,TempScaling,T=1.1858,0.687,4.591,0.3477,0.6751,1.505,0.3436
+E5_RiskHead_Single,TempScaling,T=1.3519,0.3659,4.302,0.1122,0.3516,2.081,0.1099
+E5_RiskHead_Single,PlattScaling,"a=0.7293, b=-0.1617",0.3659,4.302,0.1122,0.3502,1.644,0.1098
+E5_RiskHead_TTA4,TempScaling,T=1.3254,0.3602,3.898,0.1102,0.3478,2.346,0.1084
+E5_RiskHead_TTA4,PlattScaling,"a=0.7446, b=-0.1472",0.3602,3.898,0.1102,0.3467,2.28,0.1083

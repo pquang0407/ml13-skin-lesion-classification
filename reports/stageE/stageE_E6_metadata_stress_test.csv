@@ -1,0 +1,5 @@
+﻿Run,ModDrop_p,Normal_Single_BalAcc,NoMeta_Single_BalAcc,Drop_Single_BalAcc,Normal_Single_F1,NoMeta_Single_F1,Normal_TTA4_BalAcc,NoMeta_TTA4_BalAcc,Drop_TTA4_BalAcc
+E2_Metadata,0.0,66.21,53.02,-13.19,58.4,49.79,66.67,53.29,-13.38
+E3_Meta_ModDrop,0.25,67.99,62.6,-5.39,59.88,56.18,66.18,61.91,-4.27
+E4_MS_Meta_ModDrop,0.25,67.06,62.66,-4.4,55.96,53.34,67.47,63.06,-4.41
+E5_Proposed_Full,0.25,70.27,65.47,-4.8,62.13,58.19,70.83,65.73,-5.1

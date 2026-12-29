@@ -1,0 +1,7 @@
+﻿Run,MultiScale,Metadata,ModDrop_p,RiskHead,Backbone_Params,Head_Params,Total_Params,Total_M
+E0b_SharedHead,False,False,0.0,False,6953856,264968,7218824,7.219
+E1_MultiScale,True,False,0.0,False,6953856,429960,7383816,7.384
+E2_Metadata,False,True,0.0,False,6953856,276392,7230248,7.23
+E3_Meta_ModDrop,False,True,0.25,False,6953856,276392,7230248,7.23
+E4_MS_Meta_ModDrop,True,True,0.25,False,6953856,441384,7395240,7.395
+E5_Proposed_Full,True,True,0.25,True,6953856,441641,7395497,7.395

@@ -1,0 +1,8 @@
+﻿So_sanh,Obs_Diff_BalAcc,CI95_Low,CI95_High,Ket_luan
+E5(Single Raw) - E0(Single Raw),3.14,-0.88,7.32,Chua 0 (chua du bang chung)
+E5(Single Raw) - E0b(Single Raw),2.98,-1.17,7.18,Chua 0 (chua du bang chung)
+E5(Single LA) - E0(Single LA),0.91,-2.3,4.54,Chua 0 (chua du bang chung)
+E5(TTA4) - E4_BestScore(TTA4),3.32,-0.48,6.71,Chua 0 (chua du bang chung)
+E5(TTA4) - E4_BestBal(TTA4),3.36,-0.04,6.98,Chua 0 (chua du bang chung)
+E3(Single Raw) - E2(Single Raw),1.78,-1.94,5.61,Chua 0 (chua du bang chung)
+E3(TTA4 LA) - E2(TTA4 LA),1.93,-2.04,5.94,Chua 0 (chua du bang chung)

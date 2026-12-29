@@ -1,0 +1,8 @@
+﻿Run,Ep_BalAcc,BalCkpt_Single_Score,BalCkpt_TTA4_Score,Ep_Score,ScoreCkpt_Single_Bal,ScoreCkpt_Single_F1,ScoreCkpt_Single_Score,ScoreCkpt_TTA4_Bal,ScoreCkpt_TTA4_Score
+E0_D1_Baseline,8,63.34,65.96,8,67.14,59.54,63.34,69.53,65.96
+E0b_SharedHead,4,61.99,62.69,7,63.5,61.21,62.36,63.36,62.13
+E1_MultiScale,9,63.42,62.21,9,64.85,61.98,63.42,63.24,62.21
+E2_Metadata,3,62.3,63.02,8,65.65,62.23,63.94,65.68,63.82
+E3_Meta_ModDrop,9,63.93,62.68,9,67.99,59.88,63.93,66.18,62.68
+E4_MS_Meta_ModDrop,5,61.51,62.21,9,66.2,63.74,64.97,67.5,66.54
+E5_Proposed_Full,7,66.2,66.93,7,70.27,62.13,66.2,70.83,66.93
