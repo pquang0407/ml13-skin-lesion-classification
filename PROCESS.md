@@ -11,6 +11,11 @@
   - `C5_InvW_LS0` (`TTA-4`): `BalAcc = 70,41%` (`95% CI: [66,14%; 74,86%]`), `Macro-F1 = 61,52%`, `Score = 65,97%`, `BCN = 64,19%`, `HAM = 74,66%`, `ECE sau TS = 2,197%`, `MalAUC = 91,27%`, `Spec@90 = 74,39%` — chốt làm ứng viên thách thức kiểm chứng tại `D6`.
   - Xác nhận `Inverse WCE` thuần (`C5`) hiệu chuẩn tốt (`ECE = 1,995%`), còn kết hợp `Inverse WCE + LS 0,05` (`C4`) gây sụp đổ hiệu chuẩn (`ECE = 15,054%`).
 
+- **Notebook 05 (`notebooks/05_Augmentation.ipynb`):** Hoàn tất trọn vẹn `D0–D6` và kiểm định `D7–D13` (tổng `502,24` phút GPU, lưu song song `best_balacc.pt`, `best_score.pt`, `_last.pt`):
+  - `D1_AUG1_RRC` (`R0 + AUG1 + RandomResizedCrop 0,80–1,00`, `Sqrt WCE LS=0`): đạt Single LA BalAcc **`70,69%`** (`95% CI: [66,48%; 74,03%]`), TTA-4 LA Score **`66,02%`** (`70,52% / 61,52%`), `MEL Recall = 67,59%` (`+14,23` điểm so với `C5 TTA-4`), và giảm Domain Gap `HAM − BCN` xuống **`4,49` điểm** (`BCN = 67,33%`; tại `tau = 0` giảm từ `15,56` xuống `6,24`). Chốt làm nền huấn luyện cho Giai đoạn E.
+  - `D5_D3_ReflectPad`: dẫn đầu Stage D về hiệu chuẩn (`ECE = 1,549%`, `NLL = 0,6547`) và sàng lọc (`MalAUC = 91,83%`, `Spec@90 = 74,45%`).
+  - Loại bỏ `ColorJitter` độc lập (`D2`), `RandomVignette` (`D4`) và `D6` (`D5 + Inverse WCE`).
+
 ## 2. Đang thực hiện & Kế hoạch tiếp theo
-- Triển khai và chạy trên Colab **`05_Augmentation.ipynb`** (Giai đoạn D: `D0–D6` trên nền `C2_SqrtW_LS0` + kiểm chứng `D6` trên `C5`, lưu song song `best_balacc.pt` và `best_score.pt`).
-- Xây dựng `06_Proposed_Model.ipynb` (Giai đoạn E: Multi-scale + Metadata 14D + Modality Dropout + Risk Head) và `07_Evaluation_XAI.ipynb` (Official Test + Grad-CAM).
+- Triển khai và chạy trên Colab **`06_Proposed_Model.ipynb`** (Giai đoạn E: `E0–E5` trên nền `D1` — Multi-scale Fusion 384D + Metadata 14D MLP + Modality Dropout + Multi-task Risk Head `L_WCE + 0,3 * L_BCE`).
+- Kiểm chứng đa fold/đa seed và xây dựng `07_Evaluation_XAI.ipynb` (Official Test 8/9 lớp + Grad-CAM + Streamlit).

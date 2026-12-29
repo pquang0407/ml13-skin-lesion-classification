@@ -1,6 +1,6 @@
 # Model Card — ML13 Skin Lesion Classification (ISIC 2019 Original)
 
-> *Trạng thái:* Đang trong quá trình nghiên cứu nâng cấp (hoàn tất trọn vẹn Giai đoạn A–C gồm `C0–C5` và `C6–C13`; chuẩn bị chạy Giai đoạn D `05_Augmentation.ipynb`, Giai đoạn E Kiến trúc đề xuất và đánh giá Official Test). Phiên bản thử nghiệm cũ trên bộ Kaggle `224×224` (`D1–D5`) được lưu tại Git tag `legacy-kaggle-224-v5`.
+> *Trạng thái:* Đang trong quá trình nghiên cứu nâng cấp (hoàn tất trọn vẹn Giai đoạn A–D gồm `A1–A7`, `B0–B4`, `C0–C13`, `D0–D13`; chuẩn bị chạy Giai đoạn E `06_Proposed_Model.ipynb` và đánh giá Official Test). Phiên bản thử nghiệm cũ trên bộ Kaggle `224×224` (`D1–D5`) được lưu tại Git tag `legacy-kaggle-224-v5`.
 
 ## 1. Thông tin chung
 - **Bài toán:** Phân loại 8 loại tổn thương da liễu (`AK, BCC, BKL, DF, MEL, NV, SCC, VASC`) và sàng lọc nhóm nguy cơ cao (`AK, BCC, MEL, SCC`) trên ảnh soi da kết hợp siêu dữ liệu lâm sàng.
@@ -13,7 +13,9 @@
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
 | **Baseline chính thức** | `A3 / C0` (`CE, LS=0`) | DenseNet-121, `384×384` | `64,31%` | **`63,83%`** | **`92,02%`** | `75,66%` | `53,75%` | `73,56%` | **`1,369%`** |
 | **Ứng viên chính (Stage C)** | `C2` (`Sqrt WCE + LA 0,10`) | DenseNet-121, `384×384` | **`68,45%`** | `62,60%` | `90,97%` | `69,49%` | **`60,68%`** | `75,36%` | `2,636%` |
-| **Ứng viên thách thức (Stage C)** | `C5` (`Inv WCE, LS=0, TTA-4`) | DenseNet-121, `384×384` | **`70,41%`** | `61,52%` | `91,27%` | `74,39%` | **`64,19%`** | `74,66%` | `2,197%` |
+| **Ứng viên chính (Stage D)** | `D1` (`RRC + Sqrt WCE, TTA4 LA 0,15`) | DenseNet-121, `384×384` | **`70,52%`** | `61,52%` | `91,20%` | `72,43%` | **`67,33%`** *(Single LA)* | `71,82%` | `1,808%` |
+| **Đối chứng Calibration/Screening** | `D5` (`ReflectPad + Sqrt WCE, Single LA`) | DenseNet-121, `384×384` | `69,21%` | `60,33%` | `91,54%` | `74,45%` | `64,23%` | `71,58%` | **`1,549%`** |
+| **Ứng viên thách thức (Stage C)** | `C5` (`Inv WCE, LS=0, TTA-4`) | DenseNet-121, `384×384` | `70,41%` | `61,52%` | `91,27%` | `74,39%` | `64,19%` | `74,66%` | `2,197%` |
 | **Đối chứng hiệu chuẩn kém** | `C4` (`Inv WCE + LS 0,05`) | DenseNet-121, `384×384` | `69,12%` | `61,44%` | `89,80%` | `72,56%` | `60,61%` | `75,42%` | `15,054%` |
 
 ## 3. Giới hạn và Khuyến cáo sử dụng

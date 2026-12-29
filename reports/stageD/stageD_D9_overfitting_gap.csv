@@ -1,0 +1,7 @@
+﻿Run,Best_Ep,Train_BalAcc_at_Best,Val_BalAcc_at_Best,Overfit_Gap,Val_CE_at_Best
+D1_AUG1_RRC,8,85.56,67.14,18.42,0.7741
+D2_AUG1_Color,10,88.2,66.82,21.38,0.7818
+D3_AUG1_RRC_Color,9,84.93,67.07,17.86,0.7496
+D4_D3_Vignette,10,86.61,66.28,20.33,0.7875
+D5_D3_ReflectPad,10,86.94,66.46,20.48,0.7367
+D6_BestAug_C5Loss,10,84.04,67.33,16.71,0.8158

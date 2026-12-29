@@ -20,7 +20,8 @@ ml13-skin-lesion-classification/
 │   ├── 02_Preprocessing.ipynb           # Tiền xử lý đối chứng (18 mục, 19 hình, 14 artifacts, 16/16 PASS)
 │   ├── 03_Baseline_Resolution.ipynb     # Giai đoạn 1 (A1–A7): DenseNet-121 224/320/384, Bootstrap, Lỗi & Latency
 │   ├── 04_Loss_Calibration.ipynb        # Giai đoạn B–C (B0–B4, C0–C5, C6–C13): Loss, LS, LA, TTA-4 & ECE
-│   └── 05_Augmentation.ipynb            # Giai đoạn D (D0–D6): Augmentation, Reflect Padding & Dual Checkpoints
+│   ├── 05_Augmentation.ipynb            # Giai đoạn D (D0–D6, D7–D13): Augmentation, Reflect Padding & Dual Checkpoints
+│   └── 06_Proposed_Model.ipynb          # Giai đoạn E (E0–E5): Multi-scale + Metadata 14D + Modality Dropout + Risk Head
 ├── src/
 │   ├── image_preprocessing.py           # Đọc RGB, R0/R1/R2, 5 phép nội suy, FOV, Hair, Color Constancy, Norm
 │   ├── augmentations.py                 # AUG0–AUG4, RandomRotate90, RandomVignette, sửa lỗi fallback RRC
@@ -34,7 +35,8 @@ ml13-skin-lesion-classification/
 ├── reports/
 │   ├── figures/ & tables/               # Bảng số liệu & biểu đồ EDA + Preprocessing
 │   ├── stage1_A0_A3/                    # Kết quả Giai đoạn 1 (A1–A7)
-│   └── stageBC/                         # Kết quả Giai đoạn B–C (B0–B4, C0–C5, C6–C13)
+│   ├── stageBC/                         # Kết quả Giai đoạn B–C (B0–B4, C0–C5, C6–C13)
+│   └── stageD/                          # Kết quả Giai đoạn D (D0–D6, D7–D13)
 ├── docs/                                # Tài liệu báo cáo & slide trình bày
 ├── app/                                 # Ứng dụng demo Streamlit
 └── tests/                               # Unit test tự động (pytest)
@@ -74,12 +76,27 @@ Toàn bộ kết quả dưới đây sử dụng cùng tập chia chống rò r�
   - `C5_InvW_LS0` (`TTA-4`) là **ứng viên thách thức** đạt `BalAcc = 70,41%` (`95% CI: [66,14%; 74,86%]`), `BCN = 64,19%`, `ECE sau TS = 2,197%`, vượt `C0 Single LA` (`+3,73`, 95% CI `[+0,20; +7,67]`) và vượt `C5 Single` (`+1,86`, 95% CI `[+0,20; +3,86]`), nhưng `MEL Recall` còn `53,36%` và `DF Precision` còn `19,78%` — sẽ được kiểm chứng kết hợp với Augmentation tốt nhất tại `D6`.
   - Việc bổ sung `C5` xác nhận nguyên nhân sụp đổ hiệu chuẩn của `C4` (`ECE = 15,054%`) xuất phát từ sự kết hợp đồng thời `Inverse WCE + Label Smoothing 0,05`.
 
+### 2.3. Giai đoạn D — Tăng cường dữ liệu & Tổng quát hóa miền (`05_Augmentation.ipynb`)
+
+| Run | Augmentation / Loss | Single LA BalAcc (`tau`) | TTA-4 Raw BalAcc | TTA-4 LA Score (`Bal/F1`) | BCN (`LA`) | HAM (`LA`) | Gap | ECE sau TS | MalAUC (TTA4) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `D0_C2_AUG1` | `AUG1` / `Sqrt WCE` | `68,45%` (`0,10`) | `66,02%` | `65,58%` (`68,86/62,30`) | `60,68%` | `75,36%` | `14,68` | `2,636%` | `91,42%` |
+| **`D1_AUG1_RRC`** | **`RRC` / `Sqrt WCE`** | **`70,69%`** (`0,40`) | **`69,53%`** | **`66,02%`** (`70,52/61,52`) | **`67,33%`** | `71,82%` | **`4,49`** | `1,808%` | `91,20%` |
+| `D2_AUG1_Color` | `ColorJitter` / `Sqrt WCE` | `68,12%` (`0,20`) | `67,28%` | `63,97%` (`68,87/59,08`) | `61,01%` | **`76,26%`** | `15,24` | `2,072%` | `91,09%` |
+| `D3_AUG1_RRC_Color` | `RRC + Color` / `Sqrt WCE` | `67,07%` (`0,00`) | `67,28%` | `64,46%` (`68,92/60,01`) | `61,68%` | `70,34%` | `8,66` | `2,948%` | `91,52%` |
+| `D4_D3_Vignette` | `D3 + Vignette` / `Sqrt WCE` | `66,28%` (`0,00`) | `66,60%` | `63,63%` (`67,07/60,18`) | `61,19%` | `69,70%` | `8,51` | `2,263%` | `91,15%` |
+| **`D5_D3_ReflectPad`** | **`D3 + ReflectPad` / `Sqrt WCE`** | `69,21%` (`0,55`) | `67,00%` | `65,27%` (`68,32/62,22`) | `64,23%` | `71,58%` | `7,35` | **`1,549%`** | **`91,83%`** |
+| `D6_BestAug_C5Loss` | `D5` / `Inverse WCE` | `67,60%` (`0,05`) | `68,85%` | `63,87%` (`68,85/58,89`) | `62,74%` | `69,73%` | `6,99` | `2,471%` | `90,26%` |
+
+- **Điểm nhấn Giai đoạn D (`D7–D13`):**
+  - **`D1_AUG1_RRC`** đạt `MEL Recall = 67,59%` (`613/907`, TTA-4 LA `0,15`), vượt `+14,23` điểm so với `C5 TTA-4` (`53,36%`), đồng thời kéo Domain Gap `HAM − BCN` xuống `4,49` điểm (và ngay tại `tau = 0` đã giảm từ `15,56` của `D0` xuống `6,24`). Chốt làm nền huấn luyện cho Giai đoạn E (`06_Proposed_Model.ipynb`).
+  - **`D5_D3_ReflectPad`** dẫn đầu Stage D về hiệu chuẩn (`ECE = 1,549%`, `NLL = 0,6547`) và sàng lọc nguy cơ (`MalAUC = 91,83%`, `Spec@90 = 74,45%`), nhưng chưa vượt `A3`/`C1` về sàng lọc — tạo cơ sở thực nghiệm trực tiếp cho nhánh **Multi-task Risk Head** ở Notebook 06.
+
 ---
 
 ## 3. Lộ trình tiếp theo
-1. `05_Augmentation.ipynb` (Giai đoạn D, `D0–D6`): Đối chứng `RandomResizedCrop`, `ColorJitter` nhẹ, `Random Vignette`, `Reflect Padding` trên nền `C2_SqrtW_LS0`, kiểm chứng kết hợp với `C5` tại `D6`, lưu song song hai checkpoint (`best_balacc.pt` và `best_score.pt`).
-2. `06_Proposed_Model.ipynb` (Giai đoạn E): Đóng góp kiến trúc riêng (**Multi-scale DenseNet-121 + Metadata 14 chiều + Modality Dropout + Multi-task Risk Head**) + kiểm chứng đa seed / 5-fold CV.
-3. `07_Evaluation_XAI.ipynb`: Khóa cấu hình, đánh giá **Official Test** (Closed-set 8 lớp & Open-set 9 lớp `UNK`), Grad-CAM và cập nhật ứng dụng Streamlit.
+1. `06_Proposed_Model.ipynb` (Giai đoạn E, `E0–E5`): Đóng góp kiến trúc riêng trên nền `D1` (**Multi-scale DenseNet-121 384D + Metadata 14D MLP + Modality Dropout + Multi-task Risk Head**), kèm kiểm định stress-test thiếu metadata, đối chứng Risk Head vs tổng xác suất 8 lớp và kiểm chứng đa seed / 5-fold CV.
+2. `07_Evaluation_XAI.ipynb`: Khóa cấu hình, đánh giá **Official Test** (Closed-set 8 lớp & Open-set 9 lớp `UNK`), Grad-CAM và cập nhật ứng dụng Streamlit.
 
 ---
 

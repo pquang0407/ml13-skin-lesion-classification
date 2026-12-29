@@ -1,0 +1,15 @@
+﻿So_sanh,Obs_BalAcc,CI95_Low,CI95_High,Ket_luan
+D0_C2_AUG1 (LA tau=0.10),68.45,64.57,72.64,Uoc luong don le
+D1_AUG1_RRC (LA tau=0.40),70.69,66.48,74.03,Uoc luong don le
+D2_AUG1_Color (LA tau=0.20),68.12,63.96,72.48,Uoc luong don le
+D3_AUG1_RRC_Color (LA tau=0.00),67.07,62.96,70.86,Uoc luong don le
+D4_D3_Vignette (LA tau=0.00),66.28,62.75,69.74,Uoc luong don le
+D5_D3_ReflectPad (LA tau=0.55),69.21,65.77,72.56,Uoc luong don le
+D6_BestAug_C5Loss (LA tau=0.05),67.6,63.64,71.48,Uoc luong don le
+D1_AUG1_RRC(LA) - D0_C2(LA),2.25,-2.01,5.97,Chua 0 (chua du bang chung)
+D2_AUG1_Color(LA) - D0_C2(LA),-0.33,-3.18,2.71,Chua 0 (chua du bang chung)
+D3_AUG1_RRC_Color(LA) - D0_C2(LA),-1.38,-5.99,3.01,Chua 0 (chua du bang chung)
+D4_D3_Vignette(LA) - D0_C2(LA),-2.16,-5.32,0.66,Chua 0 (chua du bang chung)
+D5_D3_ReflectPad(LA) - D0_C2(LA),0.76,-2.44,3.85,Chua 0 (chua du bang chung)
+D6_BestAug_C5Loss(LA) - D0_C2(LA),-0.85,-3.78,1.81,Chua 0 (chua du bang chung)
+D6(TTA4) - C5(TTA4),-1.56,-4.3,1.03,Chua 0 (chua du bang chung)
