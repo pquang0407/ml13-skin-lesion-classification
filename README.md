@@ -38,7 +38,8 @@ ml13-skin-lesion-classification/
 │   ├── stage1_A0_A3/                    # Kết quả Giai đoạn 1 (A1–A7)
 │   ├── stageBC/                         # Kết quả Giai đoạn B–C (B0–B4, C0–C5, C6–C13)
 │   ├── stageD/                          # Kết quả Giai đoạn D (D0–D6, D7–D13)
-│   └── stageE/                          # Kết quả Giai đoạn E (E0, E0b, E1–E5, E6–E16; sẵn sàng E17–E18)
+│   ├── stageE/                          # Kết quả Giai đoạn E (E0, E0b, E1–E5, E6–E18)
+│   └── stageF/                          # Kết quả Giai đoạn F (F0–F9: Multi-seed 75/42/123, Ensemble, Calibration & Latency)
 ├── docs/                                # Tài liệu báo cáo & slide trình bày
 ├── app/                                 # Ứng dụng demo Streamlit
 └── tests/                               # Unit test tự động (pytest)
@@ -114,11 +115,25 @@ Toàn bộ kết quả dưới đây sử dụng cùng tập chia chống rò r�
   - **Metadata (`E5 − E18`):** đóng góp `+4,97` TTA-4 Macro-F1, `+12,68` MEL Recall (`+115` ca MEL), `+20,75` DF Precision và `+3,98` Spec@90.
   - **Multi-task Risk Head (`L_WCE + 0,3 * L_BCE`):** `E5 Risk Head (TTA-4)` đạt `MalAUC = 92,10%`, `Spec@90 = 76,98%` (`t* = 0,2132`), `Binary ECE = 2,280%` sau Platt Scaling (`1,644%` Single), đồng thời `E5` cân bằng cả `BCN = 65,81%` và `HAM = 72,28%` (`Gap = 6,48`, vượt trội `E4 BestScore` có `BCN = 56,37%`, `Gap = 17,33`).
 
+### 2.5. Giai đoạn F — Độ ổn định đa Seed (`75, 42, 123`) & Ensemble (`07_Robustness_CrossValidation_Ensemble.ipynb`)
+
+| Ensemble | Kiến trúc / Ckpt | Số model | TTA-4 LA BalAcc | Macro-F1 | Score | MEL Rec | DF Prec | BCN / HAM (`Gap`) | Risk AUC | Risk Spec@90 | Latency GPU | Peak VRAM |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `F5_Ens_E5_BestBal` | `E5` / `BestBal` | `3` | `72,92%` | `65,23%` | `69,07%` | `64,94%` | `33,87%` | **`67,86 / 75,57`** (`7,71`) | `93,08%` | `79,54%` | `255,4 ms` | `161,5 MB` |
+| **`F5b_Ens_E5_BestScore` (Chính)** | **`E5` / `BestScore`** | **`3`** | **`72,97%`** | `66,87%` | `69,92%` | `68,80%` | `35,09%` | `67,46 / 75,46` (`8,00`) | **`93,16%`** | **`80,90%`** | **`255,4 ms`** | **`161,5 MB`** |
+| `F6b_Ens_E4_BestScore` | `E4` / `BestScore` | `3` | `72,09%` | **`67,38%`** | `69,74%` | `68,25%` | **`47,62%`** | `63,85 / 76,78` (`12,94`) | — *(Cls `93,30%`)* | — *(Cls `79,48%`)* | `255,4 ms` | `161,5 MB` |
+| `F7_Ens_E4_plus_E5` | `E4 + E5` / `BestScore` | `6` | **`73,40%`** | `66,87%` | **`70,14%`** | **`70,23%`** | `35,71%` | `66,39 / 78,43` (`12,04`) | — *(Cls `93,46%`)* | — | `511,1 ms` | `290,2 MB` |
+
+- **Điểm nhấn Giai đoạn F:**
+  - Chốt **`F5b_Ens_E5_BestScore`** làm mô hình chính: đạt **`72,97%` BalAcc**, **`66,87%` Macro-F1**, **`Risk Head AUC = 93,16%`**, **`Spec@90 = 80,90%`**, `ECE = 1,695%` (8 lớp Raw, `T=1,0798`), `ECE = 2,227%` (sau LA `tau=0,20`), `Binary ECE = 1,529%` (Platt Scaling, `t* = 0,2671`); chỉ kém `F7` `0,43` điểm BalAcc (`95% CI: [-1,13; +2,27]`, không có ý nghĩa thống kê) trong khi giảm một nửa số model và latency.
+  - Chứng minh chọn checkpoint theo **`Score = (BalAcc + Macro-F1)/2`** vượt trội `BestBal` trên cả `E5` (`Score = 66,47 ± 0,62` vs `65,02 ± 2,37`) và `E4` (`Macro-F1` tăng `+5,94` điểm).
+  - Paired Bootstrap `F5b` vượt có ý nghĩa thống kê từng seed `E5_s42` (`+5,68`, `[+3,16; +8,15]`) và `E5_s123` (`+3,81`, `[+0,94; +6,87]`).
+
 ---
 
 ## 3. Lộ trình tiếp theo
-1. `07_Robustness_CrossValidation_Ensemble.ipynb` (Giai đoạn F & G): Kiểm định độ ổn định đa seed (`75, 42, 123`) cho `E5` và đối chứng `E4`, Ensemble (`F5–F7`), hiệu chỉnh & đo latency (`F8–F9`) và Grouped 5-Fold Cross-Validation (`G`, fit lại metadata/weights/priors riêng từng fold).
-2. `08_Official_Test_and_XAI.ipynb`: Khóa cấu hình & ngưỡng chuyển khám, đánh giá **Official Test** (Closed-set 8 lớp & Open-set 9 lớp `UNK`), Grad-CAM và cập nhật ứng dụng Streamlit.
+1. Chạy **Giai đoạn G (Grouped 5-Fold CV)** trong `07_Robustness_CrossValidation_Ensemble.ipynb` với giao thức **khóa cố định `ep = 7`** (trung vị 3 seed `E5`, tắt Early Stopping, không dùng nhãn fold đánh giá để chọn checkpoint, ~1,5 giờ GPU cho 4 fold `0, 1, 2, 4`).
+2. `08_Official_Test_and_XAI.ipynb`: Khóa cấu hình & ngưỡng chuyển khám, đánh giá **Official Test (`8.238` ảnh)** (Closed-set 8 lớp & Open-set 9 lớp `UNK`), Grad-CAM và cập nhật ứng dụng Streamlit.
 
 ---
 

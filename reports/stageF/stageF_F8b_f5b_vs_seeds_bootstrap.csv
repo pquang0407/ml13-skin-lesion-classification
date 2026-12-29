@@ -1,0 +1,7 @@
+﻿So_sanh,Obs_Diff_BalAcc,CI95_Low,CI95_High,Ket_luan
+F5b(LA 0.20) - E5_s75(BestScore Raw),2.14,-1.32,5.0,Chua 0 (chua du bang chung)
+F5b(LA 0.20) - E5_s42(BestScore Raw),5.68,3.16,8.15,Vuot 0 (co y nghia)
+F5b(LA 0.20) - E5_s123(BestScore Raw),3.81,0.94,6.87,Vuot 0 (co y nghia)
+F5b(Raw) - E5_s75(BestScore Raw),0.82,-2.42,3.82,Chua 0 (chua du bang chung)
+F5b(Raw) - E5_s42(BestScore Raw),4.36,2.05,6.75,Vuot 0 (co y nghia)
+F5b(Raw) - E5_s123(BestScore Raw),2.49,-0.46,5.69,Chua 0 (chua du bang chung)

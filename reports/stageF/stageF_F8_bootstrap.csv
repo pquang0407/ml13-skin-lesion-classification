@@ -1,0 +1,9 @@
+﻿So_sanh,Obs_BalAcc,CI95_Low,CI95_High,Ket_luan
+F5_E5_BestBal,72.92,68.66,76.94,Uoc luong don le
+F5b_E5_BestScore,72.97,68.47,77.2,Uoc luong don le
+F6b_E4_BestScore,72.09,67.58,76.65,Uoc luong don le
+F7_E4_E5_6m,73.4,69.04,77.89,Uoc luong don le
+F5(E5 BestBal 3-seed) - E5(seed 75),2.09,-0.65,4.55,Chua 0 (chua du bang chung)
+F5b(E5 BestScore) - F6b(E4 BestScore),0.88,-1.38,3.15,Chua 0 (chua du bang chung)
+F5(E5 3-seed) - E0(D1 Baseline),2.4,-1.43,6.43,Chua 0 (chua du bang chung)
+F7(E4+E5 6m) - F5b(E5 BestScore),0.43,-1.13,2.27,Chua 0 (chua du bang chung)

@@ -1,0 +1,3 @@
+﻿Target,T_opt,NLL_Before,ECE_Before,Brier_Before,NLL_After,ECE_After,Brier_After
+F5b_TTA4_Raw (tau=0.00),1.0798,0.5712,2.706,0.2965,0.5691,1.695,0.2955
+F5b_TTA4_LA (tau=0.20),1.0715,0.5916,2.856,0.3047,0.5898,2.227,0.3039

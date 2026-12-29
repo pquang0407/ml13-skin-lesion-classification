@@ -1,0 +1,7 @@
+﻿Target,Method,Param,NLL_Before,ECE_Before,NLL_After,ECE_After
+F5_Ens_E5_3seed_BestBal_8cls_TTA4,TempScaling,T=1.0434,0.5985,1.964,0.5978,1.356
+F5b_Ens_E5_3seed_BestScore_8cls_TTA4,TempScaling,T=1.0798,0.5712,2.706,0.5691,1.695
+F6b_Ens_E4_3seed_BestScore_8cls_TTA4,TempScaling,T=1.1980,0.5777,4.813,0.566,2.038
+F7_Ens_E4Score_plus_E5_6m_8cls_TTA4,TempScaling,T=1.1098,0.5553,2.964,0.5515,2.278
+F5_Ens_E5_3seed_BestBal_RiskHead_TTA4,PlattScaling,"a=0.8513, b=0.1128, t90=0.2521",,3.392,,1.621
+F5b_Ens_E5_3seed_BestScore_RiskHead_TTA4,PlattScaling,"a=0.7950, b=-0.0396, t90=0.2671",,3.265,,1.529

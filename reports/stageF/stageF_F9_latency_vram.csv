@@ -1,0 +1,6 @@
+﻿Mode,N_Models,TTA4,Latency_ms_per_img,Peak_VRAM_MB
+E5_Single_1model,1,False,24.43,61.3
+E5_TTA4_1model,1,True,83.69,76.3
+F5_Single_3seed,3,False,73.09,146.4
+F5_TTA4_3seed,3,True,255.44,161.5
+F7_TTA4_6models,6,True,511.14,290.2

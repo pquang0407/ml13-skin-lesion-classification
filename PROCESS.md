@@ -22,6 +22,11 @@
   - Chứng minh **Modality Dropout** giảm suy giảm khi mất `100%` metadata từ `-13,19` (`E2`) xuống `-5,39` (`E3`, giảm `59,14%`).
   - `E5 Risk Head (TTA-4)` đạt `MalAUC = 92,10%`, `Spec@90 = 76,98%` (`t* = 0,2132`), `Binary ECE = 2,280%` (Platt).
 
+- **Notebook 07 — Giai đoạn F (`07_Robustness_CrossValidation_Ensemble.ipynb`):** Hoàn tất đa seed (`75, 42, 123`) cho `E5` & `E4`, Ensemble `F5–F7`, Bootstrap `F8/F8b`, Calibration `F9/F9b` và đo trực tiếp GPU Latency/Peak VRAM:
+  - Chốt **`F5b_Ens_E5_3seed_BestScore`** (`3` model, `22,19M` tham số, `255,44 ms/ảnh`, `161,5 MB` Peak VRAM): **`BalAcc = 72,97%`**, **`Macro-F1 = 66,87%`**, **`Score = 69,92%`**, `MEL Recall = 68,80%`, `BCN = 67,46%`, `HAM = 75,46%` (`Gap = 8,00`), **`Risk Head AUC = 93,16%`**, **`Spec@90 = 80,90%`**, `ECE = 1,695%` (Raw) / `2,227%` (LA `0,20`), `Binary ECE = 1,529%` (Platt, `t* = 0,2671`).
+  - Đối chứng `F7` (6 model `E4+E5`) đạt `73,40%` (`+0,43`, 95% CI `[-1,13; +2,27]`), chi phí gấp đôi.
+  - Khẳng định tiêu chí `BestScore = (BalAcc + Macro-F1)/2` vượt `BestBal` trên cả `E5` và `E4`.
+
 ## 2. Đang thực hiện & Kế hoạch tiếp theo
-- Triển khai và chạy **`07_Robustness_CrossValidation_Ensemble.ipynb`** (Giai đoạn F: Multi-seed `75, 42, 123` cho `E5` & `E4`, Ensemble `F5–F7`, Calibration & Latency `F8–F9`; Giai đoạn G: Grouped 5-Fold Cross-Validation).
-- Khóa cấu hình & ngưỡng chuyển khám, đánh giá Official Test (8/9 lớp `UNK`) + Grad-CAM + cập nhật Streamlit.
+- Chạy **Giai đoạn G (Grouped 5-Fold CV)** trong `07_Robustness_CrossValidation_Ensemble.ipynb` với giao thức **khóa cố định `ep = 7`** (trung vị `BestScore` 3 seed `E5`, tắt Early Stopping, giữ nguyên `CosineAnnealingLR(T_max=25)`, ~1,5 giờ GPU cho 4 fold `0, 1, 2, 4`).
+- Khóa cấu hình & ngưỡng chuyển khám, xây dựng `08_Official_Test_and_XAI.ipynb` (Official Test 8/9 lớp `UNK` + Grad-CAM + Streamlit).
