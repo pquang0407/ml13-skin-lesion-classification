@@ -31,6 +31,11 @@
   - 4 Fold nội bộ (`0, 1, 2, 4`, loại Dev Fold 3): `TTA-4 LA 0,20 BalAcc = 65,09 ± 1,87%`, `Risk MalAUC = 93,15 ± 0,11%`, `Spec@90 = 78,70 ± 1,11%`.
   - Overall OOF (`25.327` ảnh): **`BalAcc = 66,24%`** (`95% CI: [64,28%; 68,09%]`, `LA − Raw = +0,91` có ý nghĩa thống kê `[+0,46; +1,40]`), `Macro-F1 = 61,15%`, **`Risk Head MalAUC = 92,75%`**, **`Spec@90 = 77,89%`** (vượt Class-Sum `+1,77` điểm), `ECE = 1,006%` (8 lớp LA) và `0,718%` (Risk Platt).
 
-## 2. Đang thực hiện & Kế hoạch tiếp theo
-- Xây dựng và chạy **`08_Official_Test_and_XAI.ipynb`**: khóa cấu hình & ngưỡng chuyển khám, đánh giá **Official Test (`8.238` ảnh)** (Closed-set 8 lớp & Open-set 9 lớp `UNK`), Error Analysis, Bootstrap và **Grad-CAM**.
-- Cập nhật ứng dụng demo Streamlit và hoàn thiện báo cáo NCKH.
+- **Notebook 08 (`08_Official_Test_Final_Evaluation.ipynb`):** Hoàn tất đánh giá độc lập trên **ISIC 2019 Official Test (`8.238` ảnh: `6.191` Known 8 lớp + `2.047` `UNK`)** với cấu hình khóa bất biến trước Test (`H1_locked_test_config.json`):
+  - **`F5b` (Mô hình chính đã khóa):** Closed-set `BalAcc = 66,02%`, `Macro-F1 = 64,00%`, `Accuracy = 74,03%`, `MEL Recall = 73,47%`; Risk Head (`t* = 0,2671`) đạt `MalAUC = 92,54%`, `Sens = 91,13%`, `Spec = 74,60%`, `MEL Sens = 85,61%`, `Oracle Spec@90 = 77,97%` (`+2,30` so với `F5b Class-Sum`), `Binary ECE = 1,249%` (Platt khóa từ Val).
+  - **`F6b` (Đối chứng `E4` 3-seed, không Risk Head):** đạt hiệu năng phân loại cao nhất `BalAcc = 69,55%`, `Macro-F1 = 67,07%`, `Score = 68,31%` (chỉ giảm `2,54` điểm so với Val `72,09%`); `F7` (6 model) đạt `69,56%`.
+  - **`G 5-Fold Ensemble`:** `BalAcc = 66,50%` (khớp sát `66,24%` OOF), `Risk MalAUC = 92,65%`, `Sens = 93,24%`, `MEL Sens = 88,77%` tại ngưỡng khóa `t* = 0,2351`.
+  - **OOD (`UNK`):** `Energy` đạt `AUROC = 78,96%`, `FPR@95 = 55,90%`; trực quan hóa `Grad-CAM` hoàn chỉnh cho 4 ca điển hình (`TP MEL`, `FN MEL->NV`, `FP NV->MEL`, `UNK`).
+
+## 2. Bước hoàn thiện cuối cùng
+- Cập nhật ứng dụng demo Streamlit (tích hợp `F5b` + Grad-CAM) và hoàn thiện báo cáo NCKH, slide trình bày & bộ câu hỏi vấn đáp.

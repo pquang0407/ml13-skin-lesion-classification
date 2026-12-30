@@ -1,0 +1,33 @@
+{
+  "protocol_version": "ML13_OfficialTest_v1.1",
+  "primary_model": "F5b_Primary_E5_3seed",
+  "backbone": "DenseNet-121",
+  "resolution": 384,
+  "multi_scale": "DenseBlock 2 (512->128) + DenseBlock 3 (1024->128) + DenseBlock 4 (1024->128) -> 384D",
+  "metadata_dim": 14,
+  "modality_dropout_train": 0.25,
+  "risk_head_lambda": 0.3,
+  "checkpoint_criterion": "BestScore = (BalAcc + MacroF1) / 2",
+  "seeds": [
+    75,
+    42,
+    123
+  ],
+  "tta_views": 4,
+  "locked_taus_from_val": {
+    "D1_Baseline": 0.15,
+    "E5_Single_s75": 0.0,
+    "F5b_Primary_E5_3seed": 0.2,
+    "F6b_E4_3seed": 0.25,
+    "F7_E4_plus_E5_6m": 0.4,
+    "G_E5_5Fold_Ensemble": 0.2
+  },
+  "f5b_temp_scaling_raw_8cls": 1.0798,
+  "f5b_temp_scaling_la020_8cls": 1.0715,
+  "f5b_risk_platt_a": 0.795,
+  "f5b_risk_platt_b": -0.0396,
+  "f5b_risk_threshold_t90_val": 0.2671,
+  "g5fold_risk_platt_a_oof": 0.8209,
+  "g5fold_risk_platt_b_oof": 0.12,
+  "g5fold_risk_threshold_t90_oof": 0.2351
+}

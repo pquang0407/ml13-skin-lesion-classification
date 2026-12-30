@@ -1,0 +1,4 @@
+﻿OOD_Score,UNK_AUROC,UNK_AUPRC,FPR_at_95TPR
+1_minus_MSP,70.17,40.09,72.85
+Entropy,73.75,44.83,70.05
+Neg_Energy,78.96,50.6,55.9

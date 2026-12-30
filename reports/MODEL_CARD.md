@@ -1,6 +1,6 @@
 # Model Card — ML13 Skin Lesion Classification (ISIC 2019 Original)
 
-> *Trạng thái:* Đã hoàn tất toàn bộ giai đoạn phát triển và kiểm định nội bộ A–G (Validation Fold 3 `F5b = 72,97%` BalAcc / `66,87%` F1 / `80,90%` Spec@90; Grouped 5-Fold OOF `25.327` ảnh của `E5` đơn khóa `ep=7` đạt **`66,24%` BalAcc / `92,75%` Risk AUC / `77,89%` Spec@90**); chuẩn bị chạy Notebook 08 đánh giá **Official Test (`8.238` ảnh)** & Grad-CAM. Phiên bản thử nghiệm cũ trên bộ Kaggle `224×224` (`D1–D5`) được lưu tại Git tag `legacy-kaggle-224-v5`.
+> *Trạng thái:* **Đã hoàn tất toàn bộ quy trình nghiên cứu A–H và đánh giá độc lập trên ISIC 2019 Official Test (`8.238` ảnh).** Mô hình chính khóa trước Test **`F5b`** đạt `66,02%` BalAcc (`MEL Recall = 73,47%`, `Risk MalAUC = 92,54%`, `Sens = 91,13%`, `Spec = 74,60%`, `Binary ECE = 1,249%`); mô hình đối chứng **`F6b`** đạt `69,55%` BalAcc / `67,07%` Macro-F1; **`G 5-Fold`** đạt `66,50%` BalAcc / `92,65%` Risk AUC. Phiên bản thử nghiệm cũ trên bộ Kaggle `224×224` (`D1–D5`) được lưu tại Git tag `legacy-kaggle-224-v5`.
 
 ## 1. Thông tin chung
 - **Bài toán:** Phân loại 8 loại tổn thương da liễu (`AK, BCC, BKL, DF, MEL, NV, SCC, VASC`) và sàng lọc nhóm nguy cơ cao (`AK, BCC, MEL, SCC`) trên ảnh soi da kết hợp siêu dữ liệu lâm sàng.
@@ -21,6 +21,14 @@
 | **Ứng viên thách thức (Stage C)** | `C5` (`Inv WCE, LS=0, TTA-4`) | DenseNet-121, `384×384` | `70,41%` | `61,52%` | `91,27%` | `74,39%` | `64,19%` | `74,66%` | `2,197%` |
 | **Đối chứng hiệu chuẩn kém** | `C4` (`Inv WCE + LS 0,05`) | DenseNet-121, `384×384` | `69,12%` | `61,44%` | `89,80%` | `72,56%` | `60,61%` | `75,42%` | `15,054%` |
 
-## 3. Giới hạn và Khuyến cáo sử dụng
-- Mô hình chỉ phục vụ mục đích nghiên cứu học thuật và hỗ trợ sàng lọc tham khảo, **không thay thế chẩn đoán của bác sĩ da liễu**.
-- Hiệu năng hiện tại mới đo trên Validation Fold 3 (8 lớp Closed-set, Image-only); khả năng tổng quát hóa trên Official Test 9 lớp (`UNK`) sẽ được cập nhật sau khi hoàn tất Notebook 05–07.
+## 3. Kết quả chính thức trên ISIC 2019 Official Test (`6.191` ảnh Known 8 lớp + `2.047` ảnh `UNK`, cấu hình khóa trước Test)
+
+| Vai trò | Mô hình | Closed-set BalAcc | Macro-F1 | MEL Recall | MalAUC | Spec@90 (Oracle) | Calibration (Locked) |
+|---|---|---:|---:|---:|---:|---:|---|
+| **Mô hình chính (khóa trước Test)** | `F5b` (`E5 3-seed, tau=0,20`) | **`66,02%`** | `64,00%` | **`73,47%`** | `92,54%` *(Risk)* | **`77,97%`** *(Risk)* | `8cls ECE = 3,506%`, **`Risk ECE = 1,249%`** |
+| **Đối chứng phân loại cao nhất** | `F6b` (`E4 3-seed, tau=0,25`) | **`69,55%`** | **`67,07%`** | `69,56%` | `92,40%` *(Cls)* | `77,79%` *(Cls)* | — |
+| **Đối chứng 5-Fold Ensemble** | `G_5Fold` (`E5 5-fold, tau=0,20`) | `66,50%` | `65,36%` | `72,49%` | **`92,65%`** *(Risk)* | `77,28%` *(Risk)* | `Sens = 93,24%`, `MEL Sens = 88,77%` (`t*=0,2351`) |
+
+## 4. Giới hạn và Khuyến cáo sử dụng
+- Mô hình chỉ phục vụ mục đích nghiên cứu học thuật và hỗ trợ sàng lọc tham khảo, **không thay thế chẩn đoán của bác sĩ da liễu** (vẫn còn `191` ca `MEL` bỏ sót ở `F5b` và `149` ca ở `G 5-Fold` trên `1.327` ca `MEL` của Official Test).
+- Phát hiện ngoài phân phối (`UNK`, `2.047` ảnh) bằng `Energy` mới đạt `AUROC = 78,96%` (`FPR@95 = 55,90%`), cần tiếp tục nghiên cứu riêng cho bài toán Open-set 9 lớp.

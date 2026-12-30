@@ -1,0 +1,12 @@
+﻿Comparison,Obs_BalAcc,CI95_Low,CI95_High,Conclusion
+D1_Baseline,66.14,64.02,68.13,Image-level Bootstrap
+E5_Single_s75,62.25,60.06,64.37,Image-level Bootstrap
+F5b_Primary_E5_3seed,66.02,63.96,68.12,Image-level Bootstrap
+F6b_E4_3seed,69.55,67.48,71.53,Image-level Bootstrap
+F7_E4_plus_E5_6m,69.56,67.57,71.55,Image-level Bootstrap
+G_E5_5Fold_Ensemble,66.5,64.38,68.53,Image-level Bootstrap
+F5b - D1_Baseline,-0.12,-1.84,1.68,Chua 0
+F5b - E5_Single_s75,3.76,2.29,5.24,Vuot 0 (co y nghia)
+F5b - F6b_E4_3seed,-3.53,-5.08,-2.02,Nho hon 0
+F7 - F5b,3.54,2.32,4.83,Vuot 0 (co y nghia)
+G_5Fold - F5b,0.48,-1.05,2.04,Chua 0

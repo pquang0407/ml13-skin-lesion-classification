@@ -22,7 +22,8 @@ ml13-skin-lesion-classification/
 │   ├── 04_Loss_Calibration.ipynb        # Giai đoạn B–C (B0–B4, C0–C5, C6–C13): Loss, LS, LA, TTA-4 & ECE
 │   ├── 05_Augmentation.ipynb            # Giai đoạn D (D0–D6, D7–D13): Augmentation, Reflect Padding & Dual Checkpoints
 │   ├── 06_Proposed_Model.ipynb          # Giai đoạn E (E0–E18): Multi-scale + Metadata 14D + Modality Dropout + Risk Head
-│   └── 07_Robustness_CrossValidation_Ensemble.ipynb # Giai đoạn F & G: Multi-seed (75/42/123), Ensemble & Grouped 5-Fold CV
+│   ├── 07_Robustness_CrossValidation_Ensemble.ipynb # Giai đoạn F & G: Multi-seed (75/42/123), Ensemble & Grouped 5-Fold CV
+│   └── 08_Official_Test_Final_Evaluation.ipynb      # Giai đoạn H (H0–H11): Official Test 8.238 ảnh, OOD UNK & Grad-CAM
 ├── src/
 │   ├── image_preprocessing.py           # Đọc RGB, R0/R1/R2, 5 phép nội suy, FOV, Hair, Color Constancy, Norm
 │   ├── augmentations.py                 # AUG0–AUG4, RandomRotate90, RandomVignette, sửa lỗi fallback RRC
@@ -40,7 +41,8 @@ ml13-skin-lesion-classification/
 │   ├── stageD/                          # Kết quả Giai đoạn D (D0–D6, D7–D13)
 │   ├── stageE/                          # Kết quả Giai đoạn E (E0, E0b, E1–E5, E6–E18)
 │   ├── stageF/                          # Kết quả Giai đoạn F (F0–F9: Multi-seed 75/42/123, Ensemble, Calibration & Latency)
-│   └── stageG/                          # Kết quả Giai đoạn G (Grouped 5-Fold CV khóa ep=7, OOF 25.327 ảnh & G1–G8)
+│   ├── stageG/                          # Kết quả Giai đoạn G (Grouped 5-Fold CV khóa ep=7, OOF 25.327 ảnh & G1–G8)
+│   └── stageH/                          # Kết quả Giai đoạn H (Official Test 8.238 ảnh, OOD UNK, Calibration & Grad-CAM)
 ├── docs/                                # Tài liệu báo cáo & slide trình bày
 ├── app/                                 # Ứng dụng demo Streamlit
 └── tests/                               # Unit test tự động (pytest)
@@ -143,11 +145,29 @@ Toàn bộ kết quả dưới đây sử dụng cùng tập chia chống rò r�
   - Trên OOF `25.327` ảnh, **Risk Head vượt Class-Sum** ở cả `MalAUC` (`92,75%` vs `92,37%`) và `Spec@90` (`77,89%` vs `76,12%`, `+1,77` điểm), đạt `Binary ECE = 0,718%` sau Platt Scaling.
   - Chẩn đoán `G8` xác nhận phân bố nguồn/metadata/nhóm tổn thương đồng đều giữa 5 fold; chênh lệch Fold 2 & Fold 4 so với Fold 3 đến chủ yếu từ biến động Recall lớp rất hiếm (`SCC` và `DF`).
 
+### 2.7. Giai đoạn H — Đánh giá chính thức trên ISIC 2019 Official Test (`8.238` ảnh: `6.191` Known 8 lớp + `2.047` `UNK`)
+
+Toàn bộ cấu hình, hệ số `tau`, tham số Calibration (`T*`, Platt `a, b`) và ngưỡng chuyển khám (`t*`) được **khóa bất biến trước khi mở kết quả Test** (`reports/stageH/H1_locked_test_config.json`).
+
+| Mô hình (khóa trước Test) | Vai trò | Closed-set BalAcc (`6.191`) | Macro-F1 | Accuracy | MEL Recall | Score | MalAUC | Spec@90 (Oracle) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `D1_Baseline` (`tau=0,15`) | Baseline augmentation | `66,14%` | `61,37%` | `70,42%` | `72,19%` | `63,75%` | — | — |
+| `E5_Single_s75` (`tau=0,00`) | Mô hình đơn đề xuất | `62,25%` | `59,46%` | `71,56%` | **`73,70%`** | `60,86%` | — | — |
+| **`F5b_Primary_E5_3seed`** (`tau=0,20`) | **Mô hình chính đã khóa** | **`66,02%`** | `64,00%` | `74,03%` | `73,47%` | `65,01%` | `92,54%` *(Risk)* | **`77,97%`** *(Risk)* |
+| **`F6b_E4_3seed`** (`tau=0,25`) | **Đối chứng phân loại tốt nhất** | `69,55%` | **`67,07%`** | **`74,88%`** | `69,56%` | **`68,31%`** | `92,40%` *(Cls)* | `77,79%` *(Cls)* |
+| `F7_E4_plus_E5_6m` (`tau=0,40`) | Đối chứng ensemble lớn | **`69,56%`** | `66,09%` | `74,29%` | `71,36%` | `67,83%` | — | — |
+| `G_E5_5Fold_Ensemble` (`tau=0,20`) | 5-Fold phủ 100% Train | `66,50%` | `65,36%` | `74,51%` | `72,49%` | `65,93%` | **`92,65%`** *(Risk)* | `77,28%` *(Risk)* |
+
+- **Điểm nhấn Official Test (`H0–H11`):**
+  - **Sàng lọc nguy cơ cao tại ngưỡng đã khóa:** `F5b Risk Head` (`t* = 0,2671`) đạt `Sens = 91,13%`, `Spec = 74,60%`, `MEL Sens = 85,61%` (so với `F5b Class-Sum`, Risk Head tăng `+2,30` điểm `Oracle Spec@90`); `G 5-Fold` (`t* = 0,2351`) đạt `Sens = 93,24%`, `MEL Sens = 88,77%`, `Spec = 70,00%`.
+  - **Calibration độc lập (không fit lại trên Test):** `F5b Risk Head` giảm `Binary ECE` từ `3,340%` xuống **`1,249%`** (`-62,6%` tương đối, `NLL = 0,3461`); `F5b 8 lớp` giảm `ECE` từ `5,179%` xuống `3,725%` (Raw `T=1,0798`) và `3,506%` (LA `T=1,0715`).
+  - **Phát hiện OOD (`2.047` ảnh `UNK`):** `Energy` đạt `AUROC = 78,96%`, `AUPRC = 50,60%`, `FPR@95TPR = 55,90%` (ghi nhận là nghiên cứu mở rộng OOD, chưa phải phân loại Open-set 9 lớp).
+
 ---
 
-## 3. Lộ trình tiếp theo
-1. `08_Official_Test_and_XAI.ipynb`: Khóa toàn bộ tham số suy luận (`F5b` 3-seed Ensemble + đối chứng `5-Fold Ensemble`, `tau`, `T*`, Platt `(a, b)`, ngưỡng `t*`), đánh giá **Official Test (`8.238` ảnh)** (Closed-set 8 lớp & Open-set 9 lớp `UNK`), Error Analysis, Bootstrap và **Grad-CAM**.
-2. Cập nhật ứng dụng Streamlit và hoàn thiện báo cáo NCKH + slide bảo vệ.
+## 3. Bước hoàn thiện sản phẩm
+1. Hoàn thiện báo cáo NCKH, slide bảo vệ và đối chiếu tài liệu khoa học có cùng giao thức đánh giá.
+2. Cập nhật ứng dụng demo Streamlit sử dụng mô hình **`F5b`** (cùng chế độ đối chứng `F6b` / `E5 Fast`) và trực quan hóa Grad-CAM.
 
 ---
 
