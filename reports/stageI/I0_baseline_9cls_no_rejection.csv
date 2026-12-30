@@ -1,13 +1,9 @@
-﻿Model,Scope,BalAcc_8cls,Recall_UNK,BalAcc_9cls,Diff_vs_63_40
-D1_Baseline,"ScoreWeight1_9cls (7,331)",65.71,0.0,58.41,-4.99
-D1_Baseline,"All_Test_9cls (8,238)",66.14,0.0,58.79,-4.61
-E5_Single_s75,"ScoreWeight1_9cls (7,331)",61.75,0.0,54.89,-8.51
-E5_Single_s75,"All_Test_9cls (8,238)",62.25,0.0,55.34,-8.06
-F5b_E5_3seed,"ScoreWeight1_9cls (7,331)",65.54,0.0,58.26,-5.14
-F5b_E5_3seed,"All_Test_9cls (8,238)",66.02,0.0,58.68,-4.72
-F6b_E4_3seed,"ScoreWeight1_9cls (7,331)",69.09,0.0,61.41,-1.99
-F6b_E4_3seed,"All_Test_9cls (8,238)",69.55,0.0,61.82,-1.58
-F7_E4_plus_E5_6m,"ScoreWeight1_9cls (7,331)",69.13,0.0,61.45,-1.95
-F7_E4_plus_E5_6m,"All_Test_9cls (8,238)",69.56,0.0,61.83,-1.57
-G_E5_5Fold,"ScoreWeight1_9cls (7,331)",66.01,0.0,58.67,-4.73
-G_E5_5Fold,"All_Test_9cls (8,238)",66.5,0.0,59.11,-4.29
+Model,Subset,Tau_LA,BalAcc_8_Known,Rec_UNK,BalAcc_9,Gap_vs_6341_Task2,Gap_vs_6363_Task1
+F5b_E5_3seed,Official_sw1_7331,0.2,65.54,0.0,58.26,-5.15,-5.37
+F5b_E5_3seed,All_Test_8238,0.2,66.02,0.0,58.68,-4.73,-4.95
+F6b_E4_3seed,Official_sw1_7331,0.25,69.09,0.0,61.41,-2.0,-2.22
+F6b_E4_3seed,All_Test_8238,0.25,69.55,0.0,61.82,-1.59,-1.81
+F7_E4E5_6m,Official_sw1_7331,0.4,69.13,0.0,61.45,-1.96,-2.18
+F7_E4E5_6m,All_Test_8238,0.4,69.56,0.0,61.83,-1.58,-1.8
+G_E5_5Fold,Official_sw1_7331,0.2,66.11,0.0,58.76,-4.65,-4.87
+G_E5_5Fold,All_Test_8238,0.2,66.6,0.0,59.2,-4.21,-4.43
