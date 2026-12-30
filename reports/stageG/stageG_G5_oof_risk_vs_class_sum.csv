@@ -1,0 +1,7 @@
+﻿Scope,Method,MalAUC,Threshold_t90,Spec90,Sens_MEL_at_t90,Binary_ECE
+"All_5F_OOF (25,327)",Class-Sum only (alpha=1.0),92.37,0.2013,76.12,85.58,2.721
+"All_5F_OOF (25,327)",Fusion 0.50*Cls + 0.50*Risk,92.67,0.1922,77.47,84.91,2.537
+"All_5F_OOF (25,327)",Risk Head only (alpha=0.0),92.75,0.1704,77.89,84.51,3.282
+"Indep_4F_OOF (20,266)",Class-Sum only (alpha=1.0),92.52,0.1964,76.45,85.5,2.443
+"Indep_4F_OOF (20,266)",Fusion 0.50*Cls + 0.50*Risk,92.84,0.1848,77.78,84.94,2.443
+"Indep_4F_OOF (20,266)",Risk Head only (alpha=0.0),92.94,0.162,78.21,84.42,3.295

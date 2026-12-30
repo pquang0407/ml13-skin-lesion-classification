@@ -27,6 +27,10 @@
   - Đối chứng `F7` (6 model `E4+E5`) đạt `73,40%` (`+0,43`, 95% CI `[-1,13; +2,27]`), chi phí gấp đôi.
   - Khẳng định tiêu chí `BestScore = (BalAcc + Macro-F1)/2` vượt `BestBal` trên cả `E5` và `E4`.
 
+- **Notebook 07 — Giai đoạn G (`07_Robustness_CrossValidation_Ensemble.ipynb`):** Hoàn tất Grouped 5-Fold CV khóa cố định `ep = 7` (tắt Early Stopping, fit lại metadata/weights/priors riêng từng fold) và toàn bộ kiểm định `G1–G8` trên `25.327` ảnh OOF:
+  - 4 Fold nội bộ (`0, 1, 2, 4`, loại Dev Fold 3): `TTA-4 LA 0,20 BalAcc = 65,09 ± 1,87%`, `Risk MalAUC = 93,15 ± 0,11%`, `Spec@90 = 78,70 ± 1,11%`.
+  - Overall OOF (`25.327` ảnh): **`BalAcc = 66,24%`** (`95% CI: [64,28%; 68,09%]`, `LA − Raw = +0,91` có ý nghĩa thống kê `[+0,46; +1,40]`), `Macro-F1 = 61,15%`, **`Risk Head MalAUC = 92,75%`**, **`Spec@90 = 77,89%`** (vượt Class-Sum `+1,77` điểm), `ECE = 1,006%` (8 lớp LA) và `0,718%` (Risk Platt).
+
 ## 2. Đang thực hiện & Kế hoạch tiếp theo
-- Chạy **Giai đoạn G (Grouped 5-Fold CV)** trong `07_Robustness_CrossValidation_Ensemble.ipynb` với giao thức **khóa cố định `ep = 7`** (trung vị `BestScore` 3 seed `E5`, tắt Early Stopping, giữ nguyên `CosineAnnealingLR(T_max=25)`, ~1,5 giờ GPU cho 4 fold `0, 1, 2, 4`).
-- Khóa cấu hình & ngưỡng chuyển khám, xây dựng `08_Official_Test_and_XAI.ipynb` (Official Test 8/9 lớp `UNK` + Grad-CAM + Streamlit).
+- Xây dựng và chạy **`08_Official_Test_and_XAI.ipynb`**: khóa cấu hình & ngưỡng chuyển khám, đánh giá **Official Test (`8.238` ảnh)** (Closed-set 8 lớp & Open-set 9 lớp `UNK`), Error Analysis, Bootstrap và **Grad-CAM**.
+- Cập nhật ứng dụng demo Streamlit và hoàn thiện báo cáo NCKH.

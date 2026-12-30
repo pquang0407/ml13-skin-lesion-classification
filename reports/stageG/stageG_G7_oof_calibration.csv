@@ -1,0 +1,4 @@
+﻿Target,Method,Param,NLL_Before,ECE_Before,Brier_Before,NLL_After,ECE_After,Brier_After
+OOF_8cls_TTA4_Raw,TempScaling,T=1.2262,0.6831,5.117,0.3406,0.6662,1.12,0.3354
+OOF_8cls_TTA4_LA020,TempScaling,T=1.2148,0.7073,5.159,0.3528,0.6912,1.006,0.3477
+OOF_RiskHead_TTA4,PlattScaling,"a=0.8209, b=0.1200, t90=0.2351",,3.282,,,0.718,

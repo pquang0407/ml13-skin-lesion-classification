@@ -39,7 +39,8 @@ ml13-skin-lesion-classification/
 │   ├── stageBC/                         # Kết quả Giai đoạn B–C (B0–B4, C0–C5, C6–C13)
 │   ├── stageD/                          # Kết quả Giai đoạn D (D0–D6, D7–D13)
 │   ├── stageE/                          # Kết quả Giai đoạn E (E0, E0b, E1–E5, E6–E18)
-│   └── stageF/                          # Kết quả Giai đoạn F (F0–F9: Multi-seed 75/42/123, Ensemble, Calibration & Latency)
+│   ├── stageF/                          # Kết quả Giai đoạn F (F0–F9: Multi-seed 75/42/123, Ensemble, Calibration & Latency)
+│   └── stageG/                          # Kết quả Giai đoạn G (Grouped 5-Fold CV khóa ep=7, OOF 25.327 ảnh & G1–G8)
 ├── docs/                                # Tài liệu báo cáo & slide trình bày
 ├── app/                                 # Ứng dụng demo Streamlit
 └── tests/                               # Unit test tự động (pytest)
@@ -129,11 +130,24 @@ Toàn bộ kết quả dưới đây sử dụng cùng tập chia chống rò r�
   - Chứng minh chọn checkpoint theo **`Score = (BalAcc + Macro-F1)/2`** vượt trội `BestBal` trên cả `E5` (`Score = 66,47 ± 0,62` vs `65,02 ± 2,37`) và `E4` (`Macro-F1` tăng `+5,94` điểm).
   - Paired Bootstrap `F5b` vượt có ý nghĩa thống kê từng seed `E5_s42` (`+5,68`, `[+3,16; +8,15]`) và `E5_s123` (`+3,81`, `[+0,94; +6,87]`).
 
+### 2.6. Giai đoạn G — Grouped 5-Fold Cross-Validation (`E5`, khóa cố định `ep = 7`, OOF `25.327` ảnh)
+
+| Phạm vi đánh giá | Số ảnh | TTA-4 Raw BalAcc | TTA-4 LA `0,20` BalAcc | TTA-4 LA `0,20` F1 | BCN / HAM (`Gap`) | Risk Head AUC | Risk Head Spec@90 | OOF ECE sau hiệu chỉnh |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **4 Fold nội bộ (`0, 1, 2, 4`, loại Dev Fold 3)** | `20.266` | `64,08 ± 2,16%` | **`65,09 ± 1,87%`** | `61,18 ± 2,38%` | `59,35 / 69,52` (`10,18`) | **`93,15 ± 0,11%`** | **`78,70 ± 1,11%`** | — |
+| **Cả 5 Fold (gồm Dev Fold 3)** | `25.327` | `65,43 ± 3,55%` | **`66,37 ± 3,29%`** | `61,20 ± 2,07%` | `60,95 / 69,99` (`9,04`) | **`92,94 ± 0,48%`** | **`78,36 ± 1,23%`** | — |
+| **Overall OOF (`25.327` ảnh)** | `25.327` | `65,33%` | **`66,24%`** (`95% CI: 64,28–68,09%`) | `61,15%` | `60,45 / 69,91` (`9,46`) | **`92,75%`** *(Cls `92,37%`)* | **`77,89%`** *(Cls `76,12%`)* | **`1,006%`** *(8 lớp)* / **`0,718%`** *(Risk Platt)* |
+
+- **Điểm nhấn `G1–G8`:**
+  - `LA 0,20 − Raw = +0,91` điểm trên toàn bộ `25.327` ảnh OOF (`95% CI: [+0,46; +1,40]`, có ý nghĩa thống kê) và `+0,97` điểm trên 4 fold độc lập (`[+0,47; +1,51]`).
+  - Trên OOF `25.327` ảnh, **Risk Head vượt Class-Sum** ở cả `MalAUC` (`92,75%` vs `92,37%`) và `Spec@90` (`77,89%` vs `76,12%`, `+1,77` điểm), đạt `Binary ECE = 0,718%` sau Platt Scaling.
+  - Chẩn đoán `G8` xác nhận phân bố nguồn/metadata/nhóm tổn thương đồng đều giữa 5 fold; chênh lệch Fold 2 & Fold 4 so với Fold 3 đến chủ yếu từ biến động Recall lớp rất hiếm (`SCC` và `DF`).
+
 ---
 
 ## 3. Lộ trình tiếp theo
-1. Chạy **Giai đoạn G (Grouped 5-Fold CV)** trong `07_Robustness_CrossValidation_Ensemble.ipynb` với giao thức **khóa cố định `ep = 7`** (trung vị 3 seed `E5`, tắt Early Stopping, không dùng nhãn fold đánh giá để chọn checkpoint, ~1,5 giờ GPU cho 4 fold `0, 1, 2, 4`).
-2. `08_Official_Test_and_XAI.ipynb`: Khóa cấu hình & ngưỡng chuyển khám, đánh giá **Official Test (`8.238` ảnh)** (Closed-set 8 lớp & Open-set 9 lớp `UNK`), Grad-CAM và cập nhật ứng dụng Streamlit.
+1. `08_Official_Test_and_XAI.ipynb`: Khóa toàn bộ tham số suy luận (`F5b` 3-seed Ensemble + đối chứng `5-Fold Ensemble`, `tau`, `T*`, Platt `(a, b)`, ngưỡng `t*`), đánh giá **Official Test (`8.238` ảnh)** (Closed-set 8 lớp & Open-set 9 lớp `UNK`), Error Analysis, Bootstrap và **Grad-CAM**.
+2. Cập nhật ứng dụng Streamlit và hoàn thiện báo cáo NCKH + slide bảo vệ.
 
 ---
 
