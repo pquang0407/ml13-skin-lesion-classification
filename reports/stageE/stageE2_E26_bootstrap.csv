@@ -1,0 +1,6 @@
+﻿Comparison_tau020,Delta_BalAcc,CI95_Low,CI95_High,Conclusion
+E20_E5_MBS12_EMA - E5_Baseline_Full,1.95,-1.1,5.04,Chua 0
+E19_E5_MBS6_EMA - E5_Baseline_Full,1.69,-1.53,5.19,Chua 0
+E19_E5_MBS6_RAW - E5_Baseline_Full,-0.97,-4.47,2.55,Chua 0
+E20_E5_MBS12_RAW - E5_Baseline_Full,-2.48,-5.94,1.07,Chua 0
+E4_Baseline_NoRisk - E5_Baseline_Full,-2.89,-6.8,0.94,Chua 0
